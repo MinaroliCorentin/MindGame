@@ -8,7 +8,8 @@ public class ConfigActivty {
 
     private ImageView previewImage ;
     private Spinner comboNbPieces ;
-    private Button btnChosiir ;
+    private Button btnChoisir ;
+    private Button btnPrendrePhoto ;
     private Button btnValider ;
     private Button btnRefuser;
 
@@ -20,6 +21,10 @@ public class ConfigActivty {
     }
 
     public void lancerJeu(){
+
+    }
+
+    public void PrendrePhoto(){
 
     }
 
