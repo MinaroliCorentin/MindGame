@@ -46,32 +46,46 @@ public class PiecesModel {
 
     }
 
-    public void changerRotation(){
-
-        String rotation = String.valueOf(this.getRotation());
-        switch (rotation){
-            case "DEG_0" :
-                this.setForme(data.Rotation.DEG_90);
-                break ;
-            case "DEG_90" :
-                this.setForme(data.Rotation.DEG_180);
-                break ;
-            case "DEG_180" :
-                this.setForme(data.Rotation.DEG_270);
-                break ;
-            case "DEG_270" :
-                this.setForme(data.Rotation.DEG_0);
-                break ;
+    public void pivoterDroite() {
+        switch (this.rotation) {
+            case DEG_0:
+                this.rotation = Rotation.DEG_90;
+                break;
+            case DEG_90:
+                this.rotation = Rotation.DEG_180;
+                break;
+            case DEG_180:
+                this.rotation = Rotation.DEG_270;
+                break;
+            case DEG_270:
+                this.rotation = Rotation.DEG_0;
+                break;
         }
-
     }
 
-    public Enum getRotation() {
-        return Rotation;
+    public void pivoterGauche() {
+        switch (this.rotation) {
+            case DEG_0:
+                this.rotation = Rotation.DEG_270;
+                break;
+            case DEG_90:
+                this.rotation = Rotation.DEG_0;
+                break;
+            case DEG_180:
+                this.rotation = Rotation.DEG_90;
+                break;
+            case DEG_270:
+                this.rotation = Rotation.DEG_180;
+                break;
+        }
     }
 
-    public void setForme(Enum forme) {
-        Forme = forme;
+    public Rotation getRotation() {
+        return this.rotation;
+    }
+
+    public void setForme(Forme forme) {
+        this.forme = forme;
     }
 
 }

@@ -19,11 +19,10 @@ public class PuzzleModel {
 
     private HashMap<Integer, Integer> dimensions ;
 
+    ArrayList<PiecesModel> piecesLibres ;
 
-    // <ID, <LargueurActuel, LargueurBonne>>
-    private HashMap<Integer, HashMap<Integer, Integer>> piecesBienPlacees ;
-    // <ID, <ColActuel, ColBonne>>
-    private HashMap<Integer, HashMap<Integer, Integer>> piecesMalPlacees ;
+    ArrayList<PiecesModel> piecesPosees ;
+
 
 
     public PuzzleModel(String nom, Intent data){
@@ -33,8 +32,8 @@ public class PuzzleModel {
         this.imagePath = data.getData();
         //this.image = MediaStore.Images.Media.getBitmap(this.ContentResolver, imagePath);
         this.dimensions = new HashMap<>();
-        this.piecesMalPlacees = new HashMap<>();
-        this.piecesBienPlacees = new HashMap<>();
+        this.piecesLibres = new ArrayList<>();
+        this.piecesPosees = new ArrayList<>();
         this.dimensionsPieces();
 
     }
@@ -81,19 +80,4 @@ public class PuzzleModel {
 
     }
 
-    public HashMap<Integer, HashMap<Integer, Integer>> getPiecesMalPlacees() {
-        return piecesMalPlacees;
-    }
-
-    public void setPiecesMalPlacees(HashMap<Integer, HashMap<Integer, Integer>> piecesMalPlacees) {
-        this.piecesMalPlacees = piecesMalPlacees;
-    }
-
-    public HashMap<Integer, HashMap<Integer, Integer>> getPiecesBienPlacees() {
-        return piecesBienPlacees;
-    }
-
-    public void setPiecesBienPlacees(HashMap<Integer, HashMap<Integer, Integer>> piecesBienPlacees) {
-        this.piecesBienPlacees = piecesBienPlacees;
-    }
 }
