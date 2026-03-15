@@ -13,24 +13,30 @@ public class PiecesModel {
 
     // Ligne ou la piece devrait être
     private int ligCorrecte ;
+
     // Colonne ou la piece devrait être
     private int colCorrecte;
 
     // Ligne actuelle de la piece
     private int ligActuelle ;
+
     // Colonne actuelle de la piece
     private int colActuelle;
 
     private Rotation rotation;
-    private Enum Forme ;
 
-    private Bitmap Image ;
-    
+    private Forme forme ;
+
+    private Bitmap image ;
+
     public PiecesModel(){
 
         Random random = new Random();
         int rand = random.nextInt(4);
         this.rotation = Rotation.values()[rand];
+
+        this.id = GenerateurID.getInstance().getNextID();
+        this.forme = Forme.Rectangle ;
 
     }
 
@@ -60,68 +66,12 @@ public class PiecesModel {
 
     }
 
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public int getLigCorrecte() {
-        return ligCorrecte;
-    }
-
-    public void setLigCorrecte(int ligCorrecte) {
-        this.ligCorrecte = ligCorrecte;
-    }
-
-    public int getColCorrecte() {
-        return colCorrecte;
-    }
-
-    public void setColCorrecte(int colCorrecte) {
-        this.colCorrecte = colCorrecte;
-    }
-
-    public int getLigActuelle() {
-        return ligActuelle;
-    }
-
-    public void setLigActuelle(int ligActuelle) {
-        this.ligActuelle = ligActuelle;
-    }
-
-    public int getColActuelle() {
-        return colActuelle;
-    }
-
-    public void setColActuelle(int colActuelle) {
-        this.colActuelle = colActuelle;
-    }
-
     public Enum getRotation() {
         return Rotation;
-    }
-
-    public void setRotation(Enum rotation) {
-        Rotation = rotation;
-    }
-
-    public Enum getForme() {
-        return Forme;
     }
 
     public void setForme(Enum forme) {
         Forme = forme;
     }
 
-    public Bitmap getImage() {
-        return Image;
-    }
-
-    public void setImage(Bitmap image) {
-        Image = image;
-    }
 }
