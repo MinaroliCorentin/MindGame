@@ -34,6 +34,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     private Uri imageUri ;
 
     private ActivityResultLauncher<Intent> cameraLauncher ;
+    private ActivityResultLauncher<Intent> galerieLauncher ;
 
 
     @Override
@@ -47,6 +48,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         // 1. On appelle nos méthodes d'initialisation pour garder le onCreate très propre
         setupCameraLauncher();
         setupButtons();
+
     }
 
     /**
@@ -70,6 +72,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         );
     }
 
+
     /**
      * Méthode dédiée à l'activation des boutons
      */
@@ -80,15 +83,39 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         findViewById(R.id.ValiderPhoto).setOnClickListener(this);
     }
 
-    public void PrendrePhoto() {
+    public void prendrePhoto() {
         Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        cameraLauncher.launch(takePictureIntent); // On utilise le launcher initialisé plus haut
+        cameraLauncher.launch(takePictureIntent);
     }
+
+    public void choisirPhoto(){
+        Intent takePictureIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI );
+        startActivityForResult(takePictureIntent, 3);
+
+    }
+
+    protected void setupGalerieLauncher(int requestCode, int ResultCode, Intent data) {
+        super.onActivityResult(requestCode, ResultCode, data);
+        if (ResultCode == RESULT_OK && data != null){
+            this.imageUri = data.getData();
+            this.previewImage = findViewById(R.id.imageView);
+            previewImage.setImageURI(this.imageUri);
+
+        }
+
+
+    }
+
+
+
 
     @Override
     public void onClick(View v) {
         if (v.getId() == R.id.PrendrePhoto) {
-            PrendrePhoto();
+            prendrePhoto();
+        }
+        if ( v.getId() == R.id.ChoisirPhoto){
+            choisirPhoto();
         }
     }
 
