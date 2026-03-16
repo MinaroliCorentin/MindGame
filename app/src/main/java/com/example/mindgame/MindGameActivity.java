@@ -32,8 +32,8 @@ public class MindGameActivity {
 
     }
 
-    public Visuailisation afficherImage(){
-
+    public Visualisation afficherImage(){
+        return null ; 
     }
 
 
