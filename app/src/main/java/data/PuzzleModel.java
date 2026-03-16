@@ -12,25 +12,17 @@ import java.util.HashMap;
 public class PuzzleModel {
 
     private String nom ;
-
-    private Uri imagePath ;
-
     private Bitmap image ;
-
     private HashMap<Integer, Integer> dimensions ;
 
     ArrayList<PiecesModel> piecesLibres ;
-
     ArrayList<PiecesModel> piecesPosees ;
 
-
-
-    public PuzzleModel(String nom, Intent data){
+    public PuzzleModel(String nom, Bitmap image){
 
         this.nom = nom ;
 
-        this.imagePath = data.getData();
-        //this.image = MediaStore.Images.Media.getBitmap(this.ContentResolver, imagePath);
+        this.image = image;
         this.dimensions = new HashMap<>();
         this.piecesLibres = new ArrayList<>();
         this.piecesPosees = new ArrayList<>();
@@ -39,6 +31,8 @@ public class PuzzleModel {
     }
 
     public void dimensionsPieces(){
+
+        if (this.image == null) return;
 
         int Height = this.image.getHeight();
         int Width = this.image.getWidth();
@@ -61,13 +55,12 @@ public class PuzzleModel {
             }
         }
 
-        HashMap<Integer,Integer> resultat = new HashMap<>();
 
         for (Integer width : listWidth) {
             for (Integer height : listHeight) {
                 double ratio = (double) width / height;
                 if (ratio > 0.66 && ratio < 1.33) {
-                    resultat.put(width,height);
+                    this.dimensions.put(width,height);
                 }
             }
         }
@@ -78,6 +71,10 @@ public class PuzzleModel {
         // Au moins 50pixel de cotés.
         // 4 Pieces par dimensions
 
+    }
+
+    public HashMap<Integer, Integer> getDimensions() {
+        return dimensions;
     }
 
 }

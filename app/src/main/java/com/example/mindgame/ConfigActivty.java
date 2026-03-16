@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Spinner;
@@ -23,6 +24,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import data.PuzzleModel;
+
 public class ConfigActivty extends AppCompatActivity implements View.OnClickListener{
 
     private ImageView previewImage ;
@@ -31,7 +37,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     private Button ChoisirPhoto ;
     private Button PrendrePhoto ;
     private Button ValiderPhoto;
-    private Uri imageUri ;
+    private Bitmap imageActuelle;
 
     private ActivityResultLauncher<Intent> cameraLauncher ;
     private ActivityResultLauncher<String> galerieLauncher;
@@ -43,11 +49,11 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         setContentView(R.layout.config);
 
         previewImage = findViewById(R.id.imageView);
+        previewImage.setImageResource(R.drawable.default_imgview);
 
         setupCameraLauncher();
         setupGalerieLauncher();
         setupButtons();
-        SupprimerPhoto();
 
     }
 
@@ -63,6 +69,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                         if (extras != null) {
                             Bitmap imageBitmap = (Bitmap) extras.get("data");
                             previewImage.setImageBitmap(imageBitmap);
+                            calculerGrille();
                         }
                     } else {
                         Toast.makeText(this, "Photo annulée", Toast.LENGTH_SHORT).show();
@@ -96,8 +103,15 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                 new ActivityResultContracts.GetContent(),
                 uri -> {
                     if (uri != null) {
-                        this.imageUri = uri;
-                        previewImage.setImageURI(uri);
+                        try {
+                            ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), uri);
+                            imageActuelle = ImageDecoder.decodeBitmap(source);
+                            previewImage.setImageBitmap(imageActuelle);
+                            calculerGrille();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            Toast.makeText(this, "Erreur lors du chargement de l'image", Toast.LENGTH_SHORT).show();
+                        }
                     } else {
                         Toast.makeText(this, "Sélection annulée", Toast.LENGTH_SHORT).show();
                     }
@@ -110,6 +124,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
     @Override
     public void onClick(View v) {
+
         if (v.getId() == R.id.PrendrePhoto) {
             prendrePhoto();
         }
@@ -124,11 +139,19 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         }
     }
 
-
-    public void calculerGrille(){
-
-
-
+    public void calculerGrille() {
+        if (imageActuelle != null) {
+            PuzzleModel puzzle = new PuzzleModel("MonPuzzle", imageActuelle);
+            HashMap<Integer, Integer> dimensionsPossibles = puzzle.getDimensions();
+            if (!dimensionsPossibles.isEmpty()) {
+                this.comboNbPieces.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new fArrayList<>(dimensionsPossibles.keySet())));
+                this.comboNbPieces.setSelection(0);
+            } else {
+                Toast.makeText(this, "Aucune grille possible", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Veuillez d'abord choisir une image", Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void lancerJeu(){
@@ -138,7 +161,8 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     public void SupprimerPhoto(){
 
         this.previewImage.setImageDrawable(null);
-        this.imageUri = null ;
+        this.imageActuelle = null ;
+        previewImage.setImageResource(R.drawable.default_imgview);
 
     }
 }
