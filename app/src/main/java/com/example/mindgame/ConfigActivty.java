@@ -34,8 +34,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     private Uri imageUri ;
 
     private ActivityResultLauncher<Intent> cameraLauncher ;
-    private ActivityResultLauncher<Intent> galerieLauncher ;
-
+    private ActivityResultLauncher<String> galerieLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,9 +44,10 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
         previewImage = findViewById(R.id.imageView);
 
-        // 1. On appelle nos méthodes d'initialisation pour garder le onCreate très propre
         setupCameraLauncher();
+        setupGalerieLauncher();
         setupButtons();
+        SupprimerPhoto();
 
     }
 
@@ -58,8 +58,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         cameraLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    // Utilisation d'une fonction lambda (->) pour rendre le code encore plus court et lisible
-                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Bundle extras = result.getData().getExtras();
                         if (extras != null) {
                             Bitmap imageBitmap = (Bitmap) extras.get("data");
@@ -88,22 +87,22 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         cameraLauncher.launch(takePictureIntent);
     }
 
-    public void choisirPhoto(){
-        Intent takePictureIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI );
-        startActivityForResult(takePictureIntent, 3);
-
+    public void choisirPhoto() {
+        galerieLauncher.launch("image/*");
     }
 
-    protected void setupGalerieLauncher(int requestCode, int ResultCode, Intent data) {
-        super.onActivityResult(requestCode, ResultCode, data);
-        if (ResultCode == RESULT_OK && data != null){
-            this.imageUri = data.getData();
-            this.previewImage = findViewById(R.id.imageView);
-            previewImage.setImageURI(this.imageUri);
-
-        }
-
-
+    private void setupGalerieLauncher() {
+        galerieLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        this.imageUri = uri;
+                        previewImage.setImageURI(uri);
+                    } else {
+                        Toast.makeText(this, "Sélection annulée", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
     }
 
 
@@ -117,10 +116,18 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         if ( v.getId() == R.id.ChoisirPhoto){
             choisirPhoto();
         }
+        if ( v.getId() == R.id.SuppPhoto){
+            SupprimerPhoto();
+        }
+        if ( v.getId() == R.id.ValiderPhoto){
+            lancerJeu();
+        }
     }
 
 
     public void calculerGrille(){
+
+
 
     }
 
@@ -128,13 +135,10 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
     }
 
-
-
-    public void ChoisirPhoto(){
-
-    }
-
     public void SupprimerPhoto(){
+
+        this.previewImage.setImageDrawable(null);
+        this.imageUri = null ;
 
     }
 }
