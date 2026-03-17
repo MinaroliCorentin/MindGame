@@ -51,6 +51,8 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         previewImage = findViewById(R.id.imageView);
         previewImage.setImageResource(R.drawable.default_imgview);
 
+        comboNbPieces = findViewById(R.id.DispoPieces);
+
         setupCameraLauncher();
         setupGalerieLauncher();
         setupButtons();
@@ -68,6 +70,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                         Bundle extras = result.getData().getExtras();
                         if (extras != null) {
                             Bitmap imageBitmap = (Bitmap) extras.get("data");
+                            imageActuelle = imageBitmap;
                             previewImage.setImageBitmap(imageBitmap);
                             calculerGrille();
                         }
@@ -119,9 +122,6 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         );
     }
 
-
-
-
     @Override
     public void onClick(View v) {
 
@@ -144,7 +144,11 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
             PuzzleModel puzzle = new PuzzleModel("MonPuzzle", imageActuelle);
             HashMap<Integer, Integer> dimensionsPossibles = puzzle.getDimensions();
             if (!dimensionsPossibles.isEmpty()) {
-                this.comboNbPieces.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new fArrayList<>(dimensionsPossibles.keySet())));
+                ArrayList<String> affichageDimensions = new ArrayList<>();
+                for (HashMap.Entry<Integer, Integer> entry : dimensionsPossibles.entrySet()) {
+                    affichageDimensions.add(entry.getKey() + " x " + entry.getValue());
+                }
+                this.comboNbPieces.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, affichageDimensions));
                 this.comboNbPieces.setSelection(0);
             } else {
                 Toast.makeText(this, "Aucune grille possible", Toast.LENGTH_SHORT).show();
@@ -163,6 +167,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         this.previewImage.setImageDrawable(null);
         this.imageActuelle = null ;
         previewImage.setImageResource(R.drawable.default_imgview);
+        this.comboNbPieces.setAdapter(null);
 
     }
 }
