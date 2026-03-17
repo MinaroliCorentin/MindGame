@@ -1,12 +1,11 @@
 package com.example.mindgame;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
-import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.view.Menu;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -14,15 +13,10 @@ import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,7 +39,6 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.config);
 
         previewImage = findViewById(R.id.imageView);
@@ -56,6 +49,9 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         setupCameraLauncher();
         setupGalerieLauncher();
         setupButtons();
+
+        androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.ma_toolbar);
+        setSupportActionBar(toolbar);
 
     }
 
@@ -146,7 +142,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
             if (!dimensionsPossibles.isEmpty()) {
                 ArrayList<String> affichageDimensions = new ArrayList<>();
                 for (HashMap.Entry<Integer, Integer> entry : dimensionsPossibles.entrySet()) {
-                    affichageDimensions.add(entry.getKey() + " x " + entry.getValue());
+                    affichageDimensions.add(entry.getKey() + " x " + entry.getValue() + " Pieces ");
                 }
                 this.comboNbPieces.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, affichageDimensions));
                 this.comboNbPieces.setSelection(0);
@@ -170,4 +166,30 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         this.comboNbPieces.setAdapter(null);
 
     }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu){
+        getMenuInflater().inflate(R.menu.menu_item, menu);
+        return true ;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.downloading) {
+            Toast.makeText(this, "Action Downloading cliquée", Toast.LENGTH_SHORT).show();
+            // Ajoute ton code de téléchargement ici
+            return true;
+        }
+
+        if (id == R.id.upload) {
+            Toast.makeText(this, "Action Upload cliquée", Toast.LENGTH_SHORT).show();
+            // Ajoute ton code d'upload ici
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
 }
