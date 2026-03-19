@@ -77,4 +77,27 @@ public class PuzzleModel {
         return dimensions;
     }
 
+    public Bitmap getImage() {
+        return image;
+    }
+
+    public void setImage(Bitmap image) {
+        this.image = image;
+    }
+
+    public ArrayList<PiecesModel> getPiecesPosees() {
+        return piecesPosees;
+    }
+
+    public void setPiecesPosees(ArrayList<PiecesModel> piecesPosees) {
+        this.piecesPosees = piecesPosees;
+    }
+
+    public ArrayList<PiecesModel> getPiecesLibres() {
+        return piecesLibres;
+    }
+
+    public void setPiecesLibres(ArrayList<PiecesModel> piecesLibres) {
+        this.piecesLibres = piecesLibres;
+    }
 }

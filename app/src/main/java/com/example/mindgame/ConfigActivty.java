@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.ImageDecoder;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.Menu;
@@ -39,9 +40,17 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     private ActivityResultLauncher<String> galerieLauncher;
 
     private PuzzleModel puzzleModel ;
+    private String nom ;
+
+    private Uri uri ;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        this.nom = "tmp" ;
+        this.puzzleModel = new PuzzleModel(this.nom, null);
+        this.uri = null ;
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.config);
 
@@ -126,7 +135,10 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                 uri -> {
                     if (uri != null) {
                         try {
+
+                            this.uri = uri ;
                             ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), uri);
+
                             imageActuelle = ImageDecoder.decodeBitmap(source);
                             previewImage.setImageBitmap(imageActuelle);
                             calculerGrille();
@@ -159,10 +171,12 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     }
 
     public void calculerGrille() {
+        Toast.makeText(this, "Taille image : " + imageActuelle.getWidth() + "x" + imageActuelle.getHeight(), Toast.LENGTH_LONG).show();
         if (imageActuelle != null) {
 
-            PuzzleModel puzzle = new PuzzleModel("MonPuzzle", imageActuelle);
-            HashMap<Integer, Integer> dimensionsPossibles = puzzle.getDimensions();
+            this.puzzleModel.setImage(imageActuelle);
+            this.puzzleModel.dimensionsPieces();
+            HashMap<Integer, Integer> dimensionsPossibles = this.puzzleModel.getDimensions();
             if (!dimensionsPossibles.isEmpty()) {
                 ArrayList<String> affichageDimensions = new ArrayList<>();
                 for (HashMap.Entry<Integer, Integer> entry : dimensionsPossibles.entrySet()) {
@@ -181,7 +195,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         }
     }
 
-    public void previsualisationGrille(){
+    public void previsualisationGrille() {
 
         if (this.comboNbPieces.getSelectedItem() == null || this.imageActuelle == null) {
             return;
@@ -190,40 +204,53 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         String choix = this.comboNbPieces.getSelectedItem().toString();
         String[] mots = choix.split(" ");
 
-        int largeurPieces ;
-        int hauteurPieces ;
+        int largeurPieces;
+        int hauteurPieces;
 
         try {
             largeurPieces = Integer.parseInt(mots[0]);
             hauteurPieces = Integer.parseInt(mots[2]);
-        } catch (NumberFormatException e) {
-            throw new RuntimeException(e);
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            Toast.makeText(this, "Erreur de lecture des dimensions", Toast.LENGTH_SHORT).show();
+            return;
         }
 
-        Bitmap imageAvecGrille = this.imageActuelle.copy(Bitmap.Config.ARGB_8888, true);
+        Spliter monSpliter = new Spliter(this.imageActuelle, largeurPieces, hauteurPieces);
 
-        android.graphics.Canvas canvas = new android.graphics.Canvas(imageAvecGrille);
-        android.graphics.Paint pinceau = new android.graphics.Paint();
-        pinceau.setColor(Color.BLACK);
-        pinceau.setStrokeWidth(5f); // Épaisseur du trait
-
-        // Horizontale
-        for (int y = hauteurPieces; y < imageAvecGrille.getHeight(); y += hauteurPieces) {
-            // drawLine(departX, departY, finX, finY, pinceau)
-            canvas.drawLine(0, y, imageAvecGrille.getWidth(), y, pinceau);
+        Bitmap imageQuadrillee = monSpliter.previsualisationGrille();
+        if (imageQuadrillee != null) {
+            this.previewImage.setImageBitmap(imageQuadrillee);
         }
-
-        // Vertical
-        for (int x = largeurPieces; x < imageAvecGrille.getWidth(); x += largeurPieces) {
-            canvas.drawLine(x, 0, x, imageAvecGrille.getHeight(), pinceau);
-        }
-
-        this.previewImage.setImageBitmap(imageAvecGrille);
     }
 
 
     public void lancerJeu(){
-        previsualisationGrille();
+
+
+        if ( this.comboNbPieces.getSelectedItem() != null ) {
+
+            String choix = this.comboNbPieces.getSelectedItem().toString();
+            String[] mots = choix.split(" ");
+
+            int largeur ;
+            int hauteur ;
+
+            try {
+                largeur = Integer.parseInt(mots[0]);
+                hauteur = Integer.parseInt(mots[2]);
+            } catch (NumberFormatException e) {
+                throw new RuntimeException(e);
+            }
+
+            Intent intentPuzzleModel = new Intent(this, PuzzleModel.class);
+            intentPuzzleModel.putExtra("LARGEUR", largeur);
+            intentPuzzleModel.putExtra("HAUTEUR", hauteur);
+            intentPuzzleModel.putExtra("NOM_PUZZLE", this.nom);
+            intentPuzzleModel.putExtra("URI", this.uri);
+            startActivity(intentPuzzleModel);
+
+        }
+
     }
 
     public void SupprimerPhoto(){
