@@ -232,8 +232,8 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
             String choix = this.comboNbPieces.getSelectedItem().toString();
             String[] mots = choix.split(" ");
 
-            int largeur ;
-            int hauteur ;
+            int largeur = -1 ;
+            int hauteur = -1 ;
 
             try {
                 largeur = Integer.parseInt(mots[0]);
@@ -242,12 +242,20 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                 throw new RuntimeException(e);
             }
 
-            Intent intentPuzzleModel = new Intent(this, PuzzleModel.class);
-            intentPuzzleModel.putExtra("LARGEUR", largeur);
-            intentPuzzleModel.putExtra("HAUTEUR", hauteur);
-            intentPuzzleModel.putExtra("NOM_PUZZLE", this.nom);
-            intentPuzzleModel.putExtra("URI", this.uri);
-            startActivity(intentPuzzleModel);
+            Intent intentMindGameActivity = new Intent(this, MainActivity.class);
+
+            if ( this.uri == null) Toast.makeText(this, "UriNULL", Toast.LENGTH_SHORT).show();
+            if ( this.nom == null) Toast.makeText(this, "NomNULL", Toast.LENGTH_SHORT).show();
+            if (  largeur == -1) Toast.makeText(this, "Largeur", Toast.LENGTH_SHORT).show();
+            if ( hauteur == -1) Toast.makeText(this, "Hauteur", Toast.LENGTH_SHORT).show();
+
+
+            intentMindGameActivity.putExtra("LARGEUR", largeur);
+            intentMindGameActivity.putExtra("HAUTEUR", hauteur);
+            intentMindGameActivity.putExtra("NOM_PUZZLE", this.nom);
+            intentMindGameActivity.putExtra("URI", this.uri);
+            startActivity(intentMindGameActivity);
+
 
         }
 
