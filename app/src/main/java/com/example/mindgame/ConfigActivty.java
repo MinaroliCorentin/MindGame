@@ -2,11 +2,13 @@ package com.example.mindgame;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.ImageDecoder;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.Menu;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -36,6 +38,8 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     private ActivityResultLauncher<Intent> cameraLauncher ;
     private ActivityResultLauncher<String> galerieLauncher;
 
+    private PuzzleModel puzzleModel ;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,6 +49,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         previewImage.setImageResource(R.drawable.default_imgview);
 
         comboNbPieces = findViewById(R.id.DispoPieces);
+        setupEcouteurComboNbPieces();
 
         setupCameraLauncher();
         setupGalerieLauncher();
@@ -53,6 +58,24 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
         androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.ma_toolbar);
         setSupportActionBar(toolbar);
 
+    }
+
+
+    public void setupEcouteurComboNbPieces(){
+
+        this.comboNbPieces.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (imageActuelle != null) {
+                    previsualisationGrille();
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                // Cas si rien n'est selectionné, alors on ne fait rien
+            }
+        });
     }
 
     /**
@@ -137,6 +160,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
     public void calculerGrille() {
         if (imageActuelle != null) {
+
             PuzzleModel puzzle = new PuzzleModel("MonPuzzle", imageActuelle);
             HashMap<Integer, Integer> dimensionsPossibles = puzzle.getDimensions();
             if (!dimensionsPossibles.isEmpty()) {
@@ -146,16 +170,60 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                 }
                 this.comboNbPieces.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, affichageDimensions));
                 this.comboNbPieces.setSelection(0);
+                // Appel de previsualisation de la grille
+                previsualisationGrille();
             } else {
                 Toast.makeText(this, "Aucune grille possible", Toast.LENGTH_SHORT).show();
             }
+            previsualisationGrille();
         } else {
             Toast.makeText(this, "Veuillez d'abord choisir une image", Toast.LENGTH_SHORT).show();
         }
     }
 
-    public void lancerJeu(){
+    public void previsualisationGrille(){
 
+        if (this.comboNbPieces.getSelectedItem() == null || this.imageActuelle == null) {
+            return;
+        }
+
+        String choix = this.comboNbPieces.getSelectedItem().toString();
+        String[] mots = choix.split(" ");
+
+        int largeurPieces ;
+        int hauteurPieces ;
+
+        try {
+            largeurPieces = Integer.parseInt(mots[0]);
+            hauteurPieces = Integer.parseInt(mots[2]);
+        } catch (NumberFormatException e) {
+            throw new RuntimeException(e);
+        }
+
+        Bitmap imageAvecGrille = this.imageActuelle.copy(Bitmap.Config.ARGB_8888, true);
+
+        android.graphics.Canvas canvas = new android.graphics.Canvas(imageAvecGrille);
+        android.graphics.Paint pinceau = new android.graphics.Paint();
+        pinceau.setColor(Color.BLACK);
+        pinceau.setStrokeWidth(5f); // Épaisseur du trait
+
+        // Horizontale
+        for (int y = hauteurPieces; y < imageAvecGrille.getHeight(); y += hauteurPieces) {
+            // drawLine(departX, departY, finX, finY, pinceau)
+            canvas.drawLine(0, y, imageAvecGrille.getWidth(), y, pinceau);
+        }
+
+        // Vertical
+        for (int x = largeurPieces; x < imageAvecGrille.getWidth(); x += largeurPieces) {
+            canvas.drawLine(x, 0, x, imageAvecGrille.getHeight(), pinceau);
+        }
+
+        this.previewImage.setImageBitmap(imageAvecGrille);
+    }
+
+
+    public void lancerJeu(){
+        previsualisationGrille();
     }
 
     public void SupprimerPhoto(){
@@ -179,13 +247,11 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
         if (id == R.id.downloading) {
             Toast.makeText(this, "Action Downloading cliquée", Toast.LENGTH_SHORT).show();
-            // Ajoute ton code de téléchargement ici
             return true;
         }
 
         if (id == R.id.upload) {
             Toast.makeText(this, "Action Upload cliquée", Toast.LENGTH_SHORT).show();
-            // Ajoute ton code d'upload ici
             return true;
         }
 
