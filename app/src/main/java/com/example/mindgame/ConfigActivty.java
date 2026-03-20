@@ -196,31 +196,23 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     }
 
     public void previsualisationGrille() {
-
         if (this.comboNbPieces.getSelectedItem() == null || this.imageActuelle == null) {
             return;
         }
 
         String choix = this.comboNbPieces.getSelectedItem().toString();
         String[] mots = choix.split(" ");
-
-        int largeurPieces;
-        int hauteurPieces;
+        int largeurPieces, hauteurPieces;
 
         try {
             largeurPieces = Integer.parseInt(mots[0]);
             hauteurPieces = Integer.parseInt(mots[2]);
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
-            Toast.makeText(this, "Erreur de lecture des dimensions", Toast.LENGTH_SHORT).show();
             return;
         }
 
         Spliter monSpliter = new Spliter(this.imageActuelle, largeurPieces, hauteurPieces);
-
-        Bitmap imageQuadrillee = monSpliter.previsualisationGrille();
-        if (imageQuadrillee != null) {
-            this.previewImage.setImageBitmap(imageQuadrillee);
-        }
+        this.previewImage.setImageBitmap(monSpliter.getPrevisualisationGrille());
     }
 
 
@@ -249,13 +241,11 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
             if (  largeur == -1) Toast.makeText(this, "Largeur", Toast.LENGTH_SHORT).show();
             if ( hauteur == -1) Toast.makeText(this, "Hauteur", Toast.LENGTH_SHORT).show();
 
-
             intentMindGameActivity.putExtra("LARGEUR", largeur);
             intentMindGameActivity.putExtra("HAUTEUR", hauteur);
             intentMindGameActivity.putExtra("NOM_PUZZLE", this.nom);
             intentMindGameActivity.putExtra("URI", this.uri);
             startActivity(intentMindGameActivity);
-
 
         }
 
