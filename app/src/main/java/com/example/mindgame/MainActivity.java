@@ -17,7 +17,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 
+import data.PiecesAdapter;
 import data.PiecesModel;
 import data.PuzzleModel;
 
@@ -55,9 +58,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         this.imageView = findViewById(R.id.imageView);
+        this.PiecesLibres = findViewById(R.id.recyclerView);
         recupererInfos();
-
-
 
     }
 
@@ -76,11 +78,26 @@ public class MainActivity extends AppCompatActivity {
                 this.imageView.setImageBitmap(monSpliter.getImageParfaite());
                 this.puzzleModel = new PuzzleModel(this.nom, imageDeBase);
                 this.puzzleModel.setPiecesLibres(monSpliter.genererPieces());
+                Collections.shuffle(this.puzzleModel.getPiecesLibres());
+
+                // . Définir comment afficher la liste ( Gauche -> Droite )
+                androidx.recyclerview.widget.LinearLayoutManager layoutManager =
+                        new androidx.recyclerview.widget.LinearLayoutManager(this, androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false);
+                this.PiecesLibres.setLayoutManager(layoutManager);
+
+                // Adapter qui va remplir la recyclerView
+                PiecesAdapter adapter = new PiecesAdapter(this.puzzleModel.getPiecesLibres());
+                this.PiecesLibres.setAdapter(adapter);
+
                 Toast.makeText(this, "Puzzle pret : " + this.puzzleModel.getPiecesLibres().size() + " pièce crée ", Toast.LENGTH_LONG).show();
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    public void mettreAJourPiecesLibres(){
+
     }
 
     public void onPiecesDrop(PiecesModel p){
