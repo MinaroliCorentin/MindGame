@@ -1,5 +1,6 @@
 package com.example.mindgame;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
@@ -112,14 +113,14 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public void setupFrameLayout(){
         ConstraintLayout.LayoutParams paramsZone = (ConstraintLayout.LayoutParams) this.zoneDeJeu.getLayoutParams();
 
-        // 1. On dit au FrameLayout de s'adapter aux contraintes de l'écran (0 = MATCH_CONSTRAINT)
+        // On dit au FrameLayout de s'adapter aux contraintes de l'écran (0 = MATCH_CONSTRAINT)
         paramsZone.width = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
         paramsZone.height = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
 
-        // 2. On lui donne les proportions exactes de l'image (ex: "1920:1080")
+        // Proportion exacte
         paramsZone.dimensionRatio = this.imageDeBase.getWidth() + ":" + this.imageDeBase.getHeight();
 
-        // 3. (Optionnel) Ajouter une petite marge pour que la table de jeu ne touche pas les bords de l'écran
+        //  marge pour que la table de jeu ne touche pas les bords de l'écran
         paramsZone.setMargins(32, 32, 32, 32);
 
         this.zoneDeJeu.setLayoutParams(paramsZone);
@@ -129,8 +130,15 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void onPiecesDrop(PiecesModel p){
 
+        this.puzzleModel.getPiecesLibres().remove(p);
+        this.puzzleModel.getPiecesPosees().add(p);
+        // MAJ
+        if (this.PiecesLibres.getAdapter() != null) {
+            this.PiecesLibres.getAdapter().notifyDataSetChanged();
+        }
     }
 
     public void afficherAlerte(){

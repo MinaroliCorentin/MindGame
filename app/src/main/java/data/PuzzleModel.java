@@ -21,7 +21,6 @@ public class PuzzleModel {
     public PuzzleModel(String nom, Bitmap image){
 
         this.nom = nom ;
-
         this.image = image;
         this.dimensions = new HashMap<>();
         this.piecesLibres = new ArrayList<>();
@@ -40,7 +39,6 @@ public class PuzzleModel {
         ArrayList<Integer> listHeight = new ArrayList<>() ;
         ArrayList<Integer> listWidth = new ArrayList<>() ;
 
-
         for ( int i = 50 ; i < Height / 4 ; i ++ ){
             // Diviseur de Hauteur et permet d'avoir >=  4 pieces
             if ( Height % i == 0){
@@ -54,7 +52,6 @@ public class PuzzleModel {
                 listWidth.add(i) ;
             }
         }
-
 
         for (Integer width : listWidth) {
             for (Integer height : listHeight) {
@@ -99,5 +96,9 @@ public class PuzzleModel {
 
     public void setPiecesLibres(ArrayList<PiecesModel> piecesLibres) {
         this.piecesLibres = piecesLibres;
+    }
+
+    public void verifierPieces(PiecesModel piecesModel){
+
     }
 }

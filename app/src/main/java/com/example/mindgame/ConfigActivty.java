@@ -59,7 +59,6 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
         comboNbPieces = findViewById(R.id.DispoPieces);
         setupEcouteurComboNbPieces();
-
         setupCameraLauncher();
         setupGalerieLauncher();
         setupButtons();

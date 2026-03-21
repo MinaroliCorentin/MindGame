@@ -4,45 +4,37 @@ import static data.Rotation.DEG_0;
 
 import android.graphics.Bitmap;
 import data.Rotation;
+
+import java.util.HashMap;
 import java.util.Random;
 
 public class PiecesModel {
 
     // Id de la piece
     private int id ;
-
     // Ligne ou la piece devrait être
-    private int ligCorrecte ;
-
+    private float ligCorrecte ;
     // Colonne ou la piece devrait être
-    private int colCorrecte;
-
+    private float colCorrecte;
     // Ligne actuelle de la piece
-    private int ligActuelle ;
-
+    private float ligActuelle ;
     // Colonne actuelle de la piece
-    private int colActuelle;
-
+    private float colActuelle;
     private Rotation rotation;
-
     private Forme forme ;
-
     private Bitmap image ;
+
+
+
+
 
     public PiecesModel(){
 
         Random random = new Random();
         int rand = random.nextInt(4);
         this.rotation = Rotation.values()[rand];
-
         this.id = GenerateurID.getInstance().getNextID();
         this.forme = Forme.Rectangle ;
-
-    }
-
-    public boolean estBienPlacee(){
-
-        return this.ligActuelle == this.ligCorrecte && this.colActuelle == this.colCorrecte;
 
     }
 
@@ -80,6 +72,12 @@ public class PiecesModel {
         }
     }
 
+    public boolean estBienPlacee(){
+
+        return ( this.colActuelle == this.colCorrecte && this.ligActuelle == this.ligCorrecte) ;
+
+    }
+
     public Rotation getRotation() {
         return this.rotation;
     }
@@ -102,5 +100,37 @@ public class PiecesModel {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public float getLigCorrecte() {
+        return ligCorrecte;
+    }
+
+    public void setLigCorrecte(float ligCorrecte) {
+        this.ligCorrecte = ligCorrecte;
+    }
+
+    public float getColCorrecte() {
+        return colCorrecte;
+    }
+
+    public void setColCorrecte(float colCorrecte) {
+        this.colCorrecte = colCorrecte;
+    }
+
+    public float getLigActuelle() {
+        return ligActuelle;
+    }
+
+    public void setLigActuelle(float ligActuelle) {
+        this.ligActuelle = ligActuelle;
+    }
+
+    public float getColActuelle() {
+        return colActuelle;
+    }
+
+    public void setColActuelle(float colActuelle) {
+        this.colActuelle = colActuelle;
     }
 }
