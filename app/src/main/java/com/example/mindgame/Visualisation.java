@@ -1,22 +1,54 @@
 package com.example.mindgame;
 
-import android.graphics.Bitmap;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 
-public class Visualisation {
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
-    private Bitmap imageDeDepart ;
-    private Button buttonFermer ;
+public class Visualisation extends AppCompatActivity {
 
-    public Visualisation(){
+    private ImageView imageView2;
+    private Button Retour;
 
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_visualisation);
 
+        this.imageView2 = findViewById(R.id.imageView2);
+        this.Retour = findViewById(R.id.Retour);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        Intent intent = getIntent();
+        // Passage de l'URI car Bitmap == bug
+        if (intent != null && intent.hasExtra("URI")) {
+            Uri imageUri = intent.getParcelableExtra("URI");
+            if (imageUri != null) {
+                this.imageView2.setImageURI(imageUri);
+            }
+        }
+
+        this.Retour.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if ( v.getId() == R.id.Retour) {
+                    finish();
+                }
+            }
+        });
     }
-
-    public void renvoyerVersActiivte(){
-
-    }
-
-
-
 }
