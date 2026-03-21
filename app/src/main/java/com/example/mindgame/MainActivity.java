@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -55,13 +56,19 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return insets;
         });
 
+        setupComposant();
+        recupererInfos();
+
+    }
+
+    public void setupComposant(){
+
         this.PiecesLibres = findViewById(R.id.recyclerView);
         this.btnRotationPlus = findViewById(R.id.RotationPlus);
         this.btnRotationMoins = findViewById(R.id.RotationMoins);
         this.btnVoirModele = findViewById(R.id.VoirModele);
         this.zoneDeJeu = findViewById(R.id.zoneDeJeu);
         this.btnVoirModele.setOnClickListener(this);
-        recupererInfos();
 
     }
 
@@ -90,11 +97,32 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 PiecesAdapter adapter = new PiecesAdapter(this.puzzleModel.getPiecesLibres());
                 this.PiecesLibres.setAdapter(adapter);
 
+                ZoneDeJeuDragListener dragListener = new ZoneDeJeuDragListener(this, this.puzzleModel, this.largeurPiece, this.hauteurPiece);
+                this.zoneDeJeu.setOnDragListener(dragListener);
+
+                setupFrameLayout();
+
                 Toast.makeText(this, "Puzzle pret : " + this.puzzleModel.getPiecesLibres().size() + " pièce crée ", Toast.LENGTH_LONG).show();
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    public void setupFrameLayout(){
+        ConstraintLayout.LayoutParams paramsZone = (ConstraintLayout.LayoutParams) this.zoneDeJeu.getLayoutParams();
+
+        // 1. On dit au FrameLayout de s'adapter aux contraintes de l'écran (0 = MATCH_CONSTRAINT)
+        paramsZone.width = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
+        paramsZone.height = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
+
+        // 2. On lui donne les proportions exactes de l'image (ex: "1920:1080")
+        paramsZone.dimensionRatio = this.imageDeBase.getWidth() + ":" + this.imageDeBase.getHeight();
+
+        // 3. (Optionnel) Ajouter une petite marge pour que la table de jeu ne touche pas les bords de l'écran
+        paramsZone.setMargins(32, 32, 32, 32);
+
+        this.zoneDeJeu.setLayoutParams(paramsZone);
     }
 
     public void mettreAJourPiecesLibres(){

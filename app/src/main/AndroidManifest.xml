@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MindGame">
         <activity
+            android:name=".ZoneDeJeuDragListener"
+            android:exported="false" />
+        <activity
             android:name=".Visualisation"
             android:exported="false" />
         <activity

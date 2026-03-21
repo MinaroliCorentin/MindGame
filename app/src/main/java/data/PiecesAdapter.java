@@ -1,5 +1,7 @@
 package data;
 
+import android.content.ClipData;
+import android.content.ClipDescription;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,11 +33,24 @@ public class PiecesAdapter extends RecyclerView.Adapter<PiecesAdapter.PieceViewH
     @Override
     public void onBindViewHolder(PieceViewHolder holder, int position) {
 
-        // On récupère la pièce correspondant à cette case
+        //  pièce correspondant à cette case
         PiecesModel pieceActuelle = listePieces.get(position);
-
-        // On met le Bitmap généré par le Spliter dans l'ImageView !
         holder.imagePiece.setImageBitmap(pieceActuelle.getImage());
+
+        holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                // ID de la pièce à envoyer
+                ClipData.Item item = new ClipData.Item(String.valueOf(pieceActuelle.getId()));
+                ClipData dragData = new ClipData("PIECE_PUZZLE", new String[]{ClipDescription.MIMETYPE_TEXT_PLAIN}, item);
+                // Ombrage
+                View.DragShadowBuilder shadowBuilder = new View.DragShadowBuilder(holder.imagePiece);
+                // Lance le DragDrop
+                v.startDragAndDrop(dragData, shadowBuilder, null, 0);
+                return true;
+            }
+        });
+
     }
 
     @Override

@@ -22,7 +22,7 @@ public class Spliter {
         this.largeurPiece = largeurPiece;
         this.hauteurPiece = hauteurPiece;
 
-        // Dès la création du Spliter, on calcule la géométrie parfaite
+        // Dès la création du Spliter, on calcule la géométrie parfaite ne profitant de la division entiere
         int nbColonnes = photo.getWidth() / largeurPiece;
         int nbLignes = photo.getHeight() / hauteurPiece;
 
