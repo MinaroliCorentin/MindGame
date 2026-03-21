@@ -101,7 +101,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 ZoneDeJeuDragListener dragListener = new ZoneDeJeuDragListener(this, this.puzzleModel, this.largeurPiece, this.hauteurPiece);
                 this.zoneDeJeu.setOnDragListener(dragListener);
 
-                setupFrameLayout();
+                setupFrameLayout(imageDeBase.getWidth(), imageDeBase.getHeight());
 
                 Toast.makeText(this, "Puzzle pret : " + this.puzzleModel.getPiecesLibres().size() + " pièce crée ", Toast.LENGTH_LONG).show();
             } catch (Exception e) {
@@ -110,7 +110,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
-    public void setupFrameLayout(){
+    public void setupFrameLayout(int largeurParfaite, int hauteurParfaite){
+
         ConstraintLayout.LayoutParams paramsZone = (ConstraintLayout.LayoutParams) this.zoneDeJeu.getLayoutParams();
 
         // On dit au FrameLayout de s'adapter aux contraintes de l'écran (0 = MATCH_CONSTRAINT)
@@ -118,7 +119,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         paramsZone.height = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
 
         // Proportion exacte
-        paramsZone.dimensionRatio = this.imageDeBase.getWidth() + ":" + this.imageDeBase.getHeight();
+        paramsZone.dimensionRatio = largeurParfaite + ":" + hauteurParfaite;
 
         //  marge pour que la table de jeu ne touche pas les bords de l'écran
         paramsZone.setMargins(32, 32, 32, 32);
@@ -153,6 +154,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
         Intent intentVisualisation = new Intent(this, Visualisation.class);
         intentVisualisation.putExtra("URI", this.uriCourant);
+        intentVisualisation.putExtra("Hauteur", this.hauteurPiece);
+        intentVisualisation.putExtra("Largeur", this.largeurPiece);
         startActivity(intentVisualisation);
 
     }

@@ -1,6 +1,8 @@
 package com.example.mindgame;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -18,11 +20,15 @@ public class Visualisation extends AppCompatActivity {
     private ImageView imageView2;
     private Button Retour;
 
+    private int largeurPieces ;
+    private int hauteurPieces ;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_visualisation);
+
 
         this.imageView2 = findViewById(R.id.imageView2);
         this.Retour = findViewById(R.id.Retour);
@@ -35,12 +41,26 @@ public class Visualisation extends AppCompatActivity {
 
         Intent intent = getIntent();
         // Passage de l'URI car Bitmap == bug
-        if (intent != null && intent.hasExtra("URI")) {
+        if (intent != null ) {
             Uri imageUri = intent.getParcelableExtra("URI");
-            if (imageUri != null) {
-                this.imageView2.setImageURI(imageUri);
+            this.imageView2.setImageURI(imageUri);
+            this.hauteurPieces = intent.getIntExtra("Hauteur", 0) ;
+            this.largeurPieces = intent.getIntExtra("Largeur", 0) ;
+
+
+            try {
+
+                ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), imageUri);
+                Bitmap image = ImageDecoder.decodeBitmap(source);
+                Spliter monSpliter = new Spliter(image, largeurPieces, hauteurPieces);
+                this.imageView2.setImageBitmap(monSpliter.getPrevisualisationGrille());
+
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
+
         }
+
 
         this.Retour.setOnClickListener(new View.OnClickListener() {
             @Override
