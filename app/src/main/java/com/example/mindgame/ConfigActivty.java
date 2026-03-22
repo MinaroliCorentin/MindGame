@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -41,6 +42,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
     private PuzzleModel puzzleModel ;
     private String nom ;
+    private static final int REQUEST_IMAGE_CAPTURE = 1 ;
 
     private Uri uri ;
 
@@ -78,7 +80,6 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                     previsualisationGrille();
                 }
             }
-
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
                 // Cas si rien n'est selectionné, alors on ne fait rien
@@ -90,19 +91,22 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
      * Méthode dédiée à la configuration du retour de l'appareil photo
      */
     private void setupCameraLauncher() {
-        cameraLauncher = registerForActivityResult(
+        this.cameraLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                        Bundle extras = result.getData().getExtras();
-                        if (extras != null) {
-                            Bitmap imageBitmap = (Bitmap) extras.get("data");
-                            imageActuelle = imageBitmap;
-                            previewImage.setImageBitmap(imageBitmap);
+                    if (result.getResultCode() == RESULT_OK) {
+                        try {
+
+                            ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), this.uri);
+                            this.imageActuelle = ImageDecoder.decodeBitmap(source);
+                            this.imageActuelle = this.imageActuelle.copy(Bitmap.Config.ARGB_8888, true);
+                            this.previewImage.setImageBitmap(this.imageActuelle);
                             calculerGrille();
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            Toast.makeText(this, "Erreur photo", Toast.LENGTH_SHORT).show();
                         }
-                    } else {
-                        Toast.makeText(this, "Photo annulée", Toast.LENGTH_SHORT).show();
                     }
                 }
         );
@@ -120,8 +124,16 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     }
 
     public void prendrePhoto() {
-        Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        cameraLauncher.launch(takePictureIntent);
+
+        android.content.ContentValues values = new android.content.ContentValues();
+        values.put(android.provider.MediaStore.Images.Media.TITLE, "Photo_Puzzle");
+        this.uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+
+        Intent takePictureIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        takePictureIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, this.uri);
+        this.cameraLauncher.launch(takePictureIntent);
+
+
     }
 
     public void choisirPhoto() {
@@ -137,7 +149,6 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
 
                             this.uri = uri ;
                             ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), uri);
-
                             imageActuelle = ImageDecoder.decodeBitmap(source);
                             previewImage.setImageBitmap(imageActuelle);
                             calculerGrille();

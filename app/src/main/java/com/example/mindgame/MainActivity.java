@@ -172,10 +172,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         });
     }
 
-    public void mettreAJourPiecesLibres(){
-
-    }
-
     @SuppressLint("NotifyDataSetChanged")
     public void onPiecesDrop(PiecesModel p){
 
