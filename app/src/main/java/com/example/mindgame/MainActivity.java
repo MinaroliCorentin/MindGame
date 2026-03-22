@@ -43,6 +43,11 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     private int largeurPiece ;
     private int hauteurPiece ;
 
+    // Truc honteusement volé sur https://stackoverflow.com/questions/71508901/zoom-in-out-and-scroll-or-fling-only-framelayout
+    private android.view.ScaleGestureDetector mScaleDetector;
+    private float mScaleFactor = 1.0f;
+    private android.view.GestureDetector gestureDetector;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +62,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return insets;
         });
 
+        this.gestureDetector = new android.view.GestureDetector(this, new GestureListener());
         setupComposant();
         recupererInfos();
 
@@ -69,6 +75,37 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         this.btnRotationMoins = findViewById(R.id.RotationMoins);
         this.btnVoirModele = findViewById(R.id.VoirModele);
         this.zoneDeJeu = findViewById(R.id.zoneDeJeu);
+
+        mScaleDetector = new android.view.ScaleGestureDetector(this, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override
+            public boolean onScale(android.view.ScaleGestureDetector detector) {
+
+                float zoomPrecedent = mScaleFactor;
+                mScaleFactor *= detector.getScaleFactor();
+                mScaleFactor = Math.max(0.05f, Math.min(mScaleFactor, 3.0f));
+
+                zoneDeJeu.setScaleX(mScaleFactor);
+                zoneDeJeu.setScaleY(mScaleFactor);
+
+                float focusX = detector.getFocusX();
+                float focusY = detector.getFocusY();
+                float ratioScale = mScaleFactor / zoomPrecedent;
+
+                // On calcule le point exact sur la table (en ignorant les marges de l'écran)
+                float pViewX = focusX - zoneDeJeu.getLeft();
+                float pViewY = focusY - zoneDeJeu.getTop();
+
+                // On compense le zoom pour que le pixel sous le doigt reste immobile !
+                float nouvelleTranslationX = pViewX - ((pViewX - zoneDeJeu.getTranslationX()) * ratioScale);
+                float nouvelleTranslationY = pViewY - ((pViewY - zoneDeJeu.getTranslationY()) * ratioScale);
+
+                zoneDeJeu.setTranslationX(nouvelleTranslationX);
+                zoneDeJeu.setTranslationY(nouvelleTranslationY);
+
+                return true;
+            }
+        });
+
         this.btnVoirModele.setOnClickListener(this);
 
     }
@@ -111,20 +148,28 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     public void setupFrameLayout(int largeurParfaite, int hauteurParfaite){
-
         ConstraintLayout.LayoutParams paramsZone = (ConstraintLayout.LayoutParams) this.zoneDeJeu.getLayoutParams();
 
-        // On dit au FrameLayout de s'adapter aux contraintes de l'écran (0 = MATCH_CONSTRAINT)
-        paramsZone.width = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
-        paramsZone.height = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT; // 0
+        paramsZone.width = largeurParfaite;
+        paramsZone.height = hauteurParfaite;
 
-        // Proportion exacte
-        paramsZone.dimensionRatio = largeurParfaite + ":" + hauteurParfaite;
-
-        //  marge pour que la table de jeu ne touche pas les bords de l'écran
-        paramsZone.setMargins(32, 32, 32, 32);
+        this.zoneDeJeu.setPivotX(0f);
+        this.zoneDeJeu.setPivotY(0f);
 
         this.zoneDeJeu.setLayoutParams(paramsZone);
+
+        // Ecouteur Ecran global
+        View ecranPrincipal = findViewById(R.id.main);
+        ecranPrincipal.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent event) {
+                // On transmet les coordonnées pures de l'écran aux détecteurs
+                if (mScaleDetector != null) mScaleDetector.onTouchEvent(event);
+                if (gestureDetector != null) gestureDetector.onTouchEvent(event);
+
+                return true;
+            }
+        });
     }
 
     public void mettreAJourPiecesLibres(){
@@ -143,10 +188,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     public void afficherAlerte(){
-
-    }
-
-    public void zoom(){
 
     }
 
@@ -169,7 +210,32 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             afficherImage();
         }
 
+    }
+
+    public float getScaleFactor() {
+        return this.mScaleFactor;
+    }
+
+    private class GestureListener extends android.view.GestureDetector.SimpleOnGestureListener {
+        @Override
+        public boolean onDown(android.view.MotionEvent e) {
+            // Obligatoire pour que le système sache qu'on commence à toucher l'écran
+            return true;
         }
+
+        @Override
+        public boolean onScroll(android.view.MotionEvent e1, android.view.MotionEvent e2, float distanceX, float distanceY) {
+            // On récupère la position actuelle de la table
+            float currentX = zoneDeJeu.getTranslationX();
+            float currentY = zoneDeJeu.getTranslationY();
+
+            // On la déplace en suivant le doigt
+            zoneDeJeu.setTranslationX(currentX - distanceX);
+            zoneDeJeu.setTranslationY(currentY - distanceY);
+
+            return true;
+        }
+    }
 
 
 }

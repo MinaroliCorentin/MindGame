@@ -19,23 +19,13 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
     private int largeurPiece;
     private int hauteurPiece;
 
-    private float nouvellePositionY ;
-    private float nouvellePositionX ;
-
-    private PiecesModel pieceTrouvee ;
-
     public ZoneDeJeuDragListener(MainActivity activity, PuzzleModel model, int largeur, int hauteur) {
         this.mainActivity = activity;
         this.puzzleModel = model;
         this.largeurPiece = largeur;
         this.hauteurPiece = hauteur;
-        this.pieceTrouvee = null ;
-        this.nouvellePositionY = 0.0f ;
-        this.nouvellePositionX = 0.0f ;
-
     }
 
-    // Enleve le warning
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onDrag(View v, DragEvent event) {
@@ -60,7 +50,7 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                 }
 
                 // Recherche de la pièce dans le modèle
-                this.pieceTrouvee = null;
+                PiecesModel pieceTrouvee = null;
                 for (PiecesModel p : puzzleModel.getPiecesLibres()) {
                     if (p.getId() == pieceId) {
                         pieceTrouvee = p;
@@ -76,81 +66,91 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                     FrameLayout.LayoutParams paramsView = new FrameLayout.LayoutParams(largeurPiece, hauteurPiece);
                     pieceView.setLayoutParams(paramsView);
 
-                    // Position
+                    // Position de départ
                     pieceView.setX(event.getX() - (largeurPiece / 2f));
                     pieceView.setY(event.getY() - (hauteurPiece / 2f));
 
+                    // Ecouteur ne prend que une var final
+                    final PiecesModel pieceFinale = pieceTrouvee;
+
                     pieceView.setOnTouchListener(new View.OnTouchListener() {
-                        // Variables pour mémoriser l'écart entre le centre de la pièce et le doigt
-                        private float dX, dY;
+
+                        // Variables locales du glissement
+                        private float lastTouchX, lastTouchY;
 
                         @Override
                         public boolean onTouch(View view, android.view.MotionEvent event) {
                             switch (event.getAction()) {
 
                                 case android.view.MotionEvent.ACTION_DOWN:
-                                    // Quand on pose le doigt, on calcule le décalage initial
-                                    dX = view.getX() - event.getRawX();
-                                    dY = view.getY() - event.getRawY();
+                                    // Quand on pose le doigt, on mémorise sa position exacte sur l'écran
+                                    lastTouchX = event.getRawX();
+                                    lastTouchY = event.getRawY();
                                     view.bringToFront();
-
                                     break;
 
                                 case android.view.MotionEvent.ACTION_MOVE:
-                                    // Quand on glisse le doigt, on calcule la nouvelle position
-                                    nouvellePositionX = event.getRawX() + dX;
-                                    nouvellePositionY = event.getRawY() + dY;
+                                    // On récupère le zoom actuel
+                                    float zoomActuel = mainActivity.getScaleFactor();
+
+                                    // Mouvement physique sur l'écran du telephone
+                                    float dxScreen = event.getRawX() - lastTouchX;
+                                    float dyScreen = event.getRawY() - lastTouchY;
+
+                                    // On divise par le zoom pour adapter à la table
+                                    float dxBoard = dxScreen / zoomActuel;
+                                    float dyBoard = dyScreen / zoomActuel;
+
+                                    // On calcule la nouvelle position de la pièce
+                                    float nouvellePositionX = view.getX() + dxBoard;
+                                    float nouvellePositionY = view.getY() + dyBoard;
 
                                     // Empêcher la pièce de sortir du FrameLayout
-                                    // On limite X entre 0 et (LargeurTable - LargeurPièce)
                                     nouvellePositionX = Math.max(0, Math.min(nouvellePositionX, tableDeJeu.getWidth() - view.getWidth()));
-                                    // On limite Y entre 0 et (HauteurTable - HauteurPièce)
                                     nouvellePositionY = Math.max(0, Math.min(nouvellePositionY, tableDeJeu.getHeight() - view.getHeight()));
 
-                                    // On déplace visuellement l'image
+                                    // On applique la position
                                     view.setX(nouvellePositionX);
                                     view.setY(nouvellePositionY);
+
+                                    // On met à jour l'ancienne position du doigt pour le prochain mouvement
+                                    lastTouchX = event.getRawX();
+                                    lastTouchY = event.getRawY();
                                     break;
 
-                                    // Lever doigt
                                 case android.view.MotionEvent.ACTION_UP:
-                                    // (Snap to Grid)
-                                    // On divise la position par la taille d'une pièce, on arrondit à l'entier le plus proche,
-                                    // puis on remultiplie par la taille pour obtenir la coordonnée parfaite de la grille.
-                                    float positionAimanteeX = Math.round(nouvellePositionX / (float) largeurPiece) * largeurPiece;
-                                    float positionAimanteeY = Math.round(nouvellePositionY / (float) hauteurPiece) * hauteurPiece;
+                                    // L'Aimantation (Snap to Grid) avec les coordonnées actuelles de la vue
+                                    float positionAimanteeX = Math.round(view.getX() / (float) largeurPiece) * largeurPiece;
+                                    float positionAimanteeY = Math.round(view.getY() / (float) hauteurPiece) * hauteurPiece;
 
-                                    //  Déplace physiquement l'image à cet emplacement parfait
+                                    // Déplace physiquement l'image
                                     view.setX(positionAimanteeX);
                                     view.setY(positionAimanteeY);
 
-                                    // Met à jour le modèle avec ces nouvelles coordonnées parfaites
-                                    pieceTrouvee.setColActuelle(positionAimanteeX);
-                                    pieceTrouvee.setLigActuelle(positionAimanteeY);
+                                    // Met à jour le modèle
+                                    pieceFinale.setColActuelle(positionAimanteeX);
+                                    pieceFinale.setLigActuelle(positionAimanteeY);
 
-                                    // Verifie si la pieces est à la bonne place
-                                    if (pieceTrouvee.estBienPlacee()) {
-
-                                        // Desactive le TouchListener pour "verrouiller" la pièce !
+                                    // Verifie si la pièce est à la bonne place
+                                    if (pieceFinale.estBienPlacee()) {
                                         view.setOnTouchListener(null);
-
                                         Toast.makeText(mainActivity, "Bravo, bien placé !", Toast.LENGTH_SHORT).show();
                                     }
 
                                     view.performClick();
                                     break;
+
                                 default:
                                     return false;
                             }
-                            return true; // On indique qu'on a géré l'événement
+                            return true;
                         }
                     });
-                    // -------------------------------------------------------------------
 
                     // On ajoute la pièce sur la table
                     tableDeJeu.addView(pieceView);
 
-                    // On prévient MainActivity pour mettre à jour les listes
+                    // On prévient MainActivity
                     mainActivity.onPiecesDrop(pieceTrouvee);
                 }
                 return true;

@@ -1,11 +1,6 @@
 package data;
 
-import android.content.Intent;
 import android.graphics.Bitmap;
-import android.net.Uri;
-import android.provider.MediaStore;
-
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -40,14 +35,14 @@ public class PuzzleModel {
         ArrayList<Integer> listWidth = new ArrayList<>() ;
 
         for ( int i = 50 ; i < Height / 4 ; i ++ ){
-            // Diviseur de Hauteur et permet d'avoir >=  4 pieces
+            // Diviseur de Hauteur et permet d'avoir >= 4 pieces
             if ( Height % i == 0){
                 listHeight.add(i) ;
             }
         }
 
         for ( int i = 50 ; i < Width / 4 ; i ++ ){
-            // Diviseur de Largeur et permet d'avoir >=  4 pieces
+            // Diviseur de Largeur et permet d'avoir >= 4 pieces
             if ( Width % i == 0){
                 listWidth.add(i) ;
             }

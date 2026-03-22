@@ -63,7 +63,10 @@ public class Spliter {
                 PiecesModel piece = new PiecesModel();
                 piece.setImage(morceau);
                 piece.setId(GenerateurID.getInstance().getNextID());
-
+                piece.setColCorrecte(x);
+                piece.setLigCorrecte(y);
+                piece.setLigActuelle(0);
+                piece.setColActuelle(0);
                 listePieces.add(piece);
             }
         }
