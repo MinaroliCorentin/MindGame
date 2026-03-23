@@ -24,10 +24,6 @@ public class PiecesModel {
     private Forme forme ;
     private Bitmap image ;
 
-
-
-
-
     public PiecesModel(){
 
         Random random = new Random();
@@ -51,23 +47,6 @@ public class PiecesModel {
                 break;
             case DEG_270:
                 this.rotation = Rotation.DEG_0;
-                break;
-        }
-    }
-
-    public void pivoterGauche() {
-        switch (this.rotation) {
-            case DEG_0:
-                this.rotation = Rotation.DEG_270;
-                break;
-            case DEG_90:
-                this.rotation = Rotation.DEG_0;
-                break;
-            case DEG_180:
-                this.rotation = Rotation.DEG_90;
-                break;
-            case DEG_270:
-                this.rotation = Rotation.DEG_180;
                 break;
         }
     }

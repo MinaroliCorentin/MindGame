@@ -6,16 +6,20 @@ import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
+import androidx.core.view.GestureDetectorCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,7 +30,8 @@ import data.PiecesAdapter;
 import data.PiecesModel;
 import data.PuzzleModel;
 
-public class MainActivity extends AppCompatActivity implements View.OnClickListener{
+// https://developer.android.com/develop/ui/views/touch-and-input/gestures/detector?hl=fr
+public class MainActivity extends AppCompatActivity implements View.OnClickListener, GestureDetector.OnGestureListener, GestureDetector.OnDoubleTapListener {
 
     private RecyclerView PiecesLibres ;
     private Button btnRotationPlus ;
@@ -49,6 +54,11 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     private android.view.GestureDetector gestureDetector;
 
 
+    //https://developer.android.com/develop/ui/views/touch-and-input/gestures/detector?hl=fr
+    private static final String DEBUG_TAG = "Gestures";
+    private GestureDetectorCompat mDetector;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -62,9 +72,13 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return insets;
         });
 
-        this.gestureDetector = new android.view.GestureDetector(this, new GestureListener());
+        this.gestureDetector = new android.view.GestureDetector(this, this);
+        this.gestureDetector.setOnDoubleTapListener(this);
         setupComposant();
         recupererInfos();
+
+        mDetector = new GestureDetectorCompat(this,this);
+        mDetector.setOnDoubleTapListener(this);
 
     }
 
@@ -75,6 +89,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         this.btnRotationMoins = findViewById(R.id.RotationMoins);
         this.btnVoirModele = findViewById(R.id.VoirModele);
         this.zoneDeJeu = findViewById(R.id.zoneDeJeu);
+
 
         mScaleDetector = new android.view.ScaleGestureDetector(this, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
@@ -140,7 +155,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
                 setupFrameLayout(imageDeBase.getWidth(), imageDeBase.getHeight());
 
-                Toast.makeText(this, "Puzzle pret : " + this.puzzleModel.getPiecesLibres().size() + " pièce crée ", Toast.LENGTH_LONG).show();
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -183,10 +197,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
     }
 
-    public void afficherAlerte(){
-
-    }
-
     public void afficherImage(){
 
         Intent intentVisualisation = new Intent(this, Visualisation.class);
@@ -208,30 +218,78 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     }
 
+    @Override
+    public boolean onTouchEvent(MotionEvent event){
+        if (this.mDetector.onTouchEvent(event)) {
+            return true;
+        }
+        return super.onTouchEvent(event);
+    }
+
+    @Override
+    public boolean onScroll(@Nullable MotionEvent e1, @NonNull MotionEvent e2, float distanceX, float distanceY) {
+
+        float currentX = zoneDeJeu.getTranslationX();
+        float currentY = zoneDeJeu.getTranslationY();
+
+        // On la déplace en suivant le doigt
+        zoneDeJeu.setTranslationX(currentX - distanceX);
+        zoneDeJeu.setTranslationY(currentY - distanceY);
+
+        return true;
+
+    }
+
+
     public float getScaleFactor() {
         return this.mScaleFactor;
     }
 
-    private class GestureListener extends android.view.GestureDetector.SimpleOnGestureListener {
-        @Override
-        public boolean onDown(android.view.MotionEvent e) {
-            // Obligatoire pour que le système sache qu'on commence à toucher l'écran
-            return true;
-        }
-
-        @Override
-        public boolean onScroll(android.view.MotionEvent e1, android.view.MotionEvent e2, float distanceX, float distanceY) {
-            // On récupère la position actuelle de la table
-            float currentX = zoneDeJeu.getTranslationX();
-            float currentY = zoneDeJeu.getTranslationY();
-
-            // On la déplace en suivant le doigt
-            zoneDeJeu.setTranslationX(currentX - distanceX);
-            zoneDeJeu.setTranslationY(currentY - distanceY);
-
-            return true;
-        }
+    // Sert à rien
+    @Override
+    public boolean onDoubleTap(@NonNull MotionEvent e) {
+        return true;
     }
 
+    // Sert à rien
+    @Override
+    public boolean onDoubleTapEvent(@NonNull MotionEvent e) {
+        return true;
+    }
+
+    // Sert à rien
+    @Override
+    public boolean onSingleTapConfirmed(@NonNull MotionEvent e) {
+        return true;
+    }
+
+    // Sert à rien
+    @Override
+    public boolean onDown(@NonNull MotionEvent e) {
+        return false;
+    }
+
+    // Sert à rien
+    @Override
+    public boolean onFling(@Nullable MotionEvent e1, @NonNull MotionEvent e2, float velocityX, float velocityY) {
+        return false;
+    }
+
+    // Sert à rien
+    @Override
+    public void onLongPress(@NonNull MotionEvent e) {
+    }
+
+    // Sert à rien
+    @Override
+    public void onShowPress(@NonNull MotionEvent e) {
+
+    }
+
+    // Sert à rien
+    @Override
+    public boolean onSingleTapUp(@NonNull MotionEvent e) {
+        return true;
+    }
 
 }

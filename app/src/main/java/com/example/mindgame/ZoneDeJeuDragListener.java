@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.view.DragEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -70,71 +71,90 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                     pieceView.setX(event.getX() - (largeurPiece / 2f));
                     pieceView.setY(event.getY() - (hauteurPiece / 2f));
 
-                    // Ecouteur ne prend que une var final
+                    // Ecouteur ne prend que une pieces final
                     final PiecesModel pieceFinale = pieceTrouvee;
 
+                    android.view.GestureDetector detecteurPiece = new android.view.GestureDetector(mainActivity, new android.view.GestureDetector.SimpleOnGestureListener() {
+
+                        // Dire au capteur d'écouter dès qu'on pose le doigt
+                        @Override
+                        public boolean onDown(android.view.MotionEvent e) {
+                            return true;
+                        }
+
+                        @Override
+                        public boolean onSingleTapConfirmed(android.view.MotionEvent e) {
+                            return true;
+                        }
+
+                        @Override
+                        public boolean onDoubleTap(android.view.MotionEvent e) {
+                            pieceFinale.pivoterDroite();
+                            pieceView.setRotation(pieceView.getRotation() + 90f);
+                            return true;
+                        }
+
+                        @Override
+                        public void onLongPress(android.view.MotionEvent e) {
+                        }
+                    });
+
+                    // L'écouteur de toucher de la pièce
                     pieceView.setOnTouchListener(new View.OnTouchListener() {
 
-                        // Variables locales du glissement
                         private float lastTouchX, lastTouchY;
 
                         @Override
                         public boolean onTouch(View view, android.view.MotionEvent event) {
+
+                            // On informe le détecteur du mouvement,
+                            detecteurPiece.onTouchEvent(event);
+
+                            // On exécute ta logique de glissement normalement
                             switch (event.getAction()) {
 
                                 case android.view.MotionEvent.ACTION_DOWN:
-                                    // Quand on pose le doigt, on mémorise sa position exacte sur l'écran
                                     lastTouchX = event.getRawX();
                                     lastTouchY = event.getRawY();
                                     view.bringToFront();
                                     break;
 
                                 case android.view.MotionEvent.ACTION_MOVE:
-                                    // On récupère le zoom actuel
                                     float zoomActuel = mainActivity.getScaleFactor();
 
-                                    // Mouvement physique sur l'écran du telephone
                                     float dxScreen = event.getRawX() - lastTouchX;
                                     float dyScreen = event.getRawY() - lastTouchY;
 
-                                    // On divise par le zoom pour adapter à la table
                                     float dxBoard = dxScreen / zoomActuel;
                                     float dyBoard = dyScreen / zoomActuel;
 
-                                    // On calcule la nouvelle position de la pièce
                                     float nouvellePositionX = view.getX() + dxBoard;
                                     float nouvellePositionY = view.getY() + dyBoard;
 
-                                    // Empêcher la pièce de sortir du FrameLayout
                                     nouvellePositionX = Math.max(0, Math.min(nouvellePositionX, tableDeJeu.getWidth() - view.getWidth()));
                                     nouvellePositionY = Math.max(0, Math.min(nouvellePositionY, tableDeJeu.getHeight() - view.getHeight()));
 
-                                    // On applique la position
                                     view.setX(nouvellePositionX);
                                     view.setY(nouvellePositionY);
 
-                                    // On met à jour l'ancienne position du doigt pour le prochain mouvement
                                     lastTouchX = event.getRawX();
                                     lastTouchY = event.getRawY();
                                     break;
 
                                 case android.view.MotionEvent.ACTION_UP:
-                                    // L'Aimantation (Snap to Grid) avec les coordonnées actuelles de la vue
+                                    // Aimantation (Snap to Grid)
                                     float positionAimanteeX = Math.round(view.getX() / (float) largeurPiece) * largeurPiece;
                                     float positionAimanteeY = Math.round(view.getY() / (float) hauteurPiece) * hauteurPiece;
 
-                                    // Déplace physiquement l'image
                                     view.setX(positionAimanteeX);
                                     view.setY(positionAimanteeY);
 
-                                    // Met à jour le modèle
                                     pieceFinale.setColActuelle(positionAimanteeX);
                                     pieceFinale.setLigActuelle(positionAimanteeY);
 
-                                    // Verifie si la pièce est à la bonne place
                                     if (pieceFinale.estBienPlacee()) {
                                         view.setOnTouchListener(null);
-                                        Toast.makeText(mainActivity, "Bravo, bien placé !", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(mainActivity, "Bravo, la pièce est bien placée !", Toast.LENGTH_LONG).show();
                                     }
 
                                     view.performClick();
