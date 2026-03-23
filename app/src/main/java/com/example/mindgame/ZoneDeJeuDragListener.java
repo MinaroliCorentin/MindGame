@@ -4,11 +4,12 @@ import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.view.DragEvent;
-import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
 
 import data.PiecesModel;
 import data.PuzzleModel;
@@ -78,24 +79,24 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
 
                         // Dire au capteur d'écouter dès qu'on pose le doigt
                         @Override
-                        public boolean onDown(android.view.MotionEvent e) {
+                        public boolean onDown(@NonNull android.view.MotionEvent e) {
                             return true;
                         }
 
                         @Override
-                        public boolean onSingleTapConfirmed(android.view.MotionEvent e) {
+                        public boolean onSingleTapConfirmed(@NonNull android.view.MotionEvent e) {
                             return true;
                         }
 
                         @Override
-                        public boolean onDoubleTap(android.view.MotionEvent e) {
+                        public boolean onDoubleTap(@NonNull android.view.MotionEvent e) {
                             pieceFinale.pivoterDroite();
                             pieceView.setRotation(pieceView.getRotation() + 90f);
                             return true;
                         }
 
                         @Override
-                        public void onLongPress(android.view.MotionEvent e) {
+                        public void onLongPress(@NonNull android.view.MotionEvent e) {
                         }
                     });
 

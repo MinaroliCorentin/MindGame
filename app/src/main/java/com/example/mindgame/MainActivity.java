@@ -34,8 +34,6 @@ import data.PuzzleModel;
 public class MainActivity extends AppCompatActivity implements View.OnClickListener, GestureDetector.OnGestureListener, GestureDetector.OnDoubleTapListener {
 
     private RecyclerView PiecesLibres ;
-    private Button btnRotationPlus ;
-    private Button btnRotationMoins ;
     private FrameLayout zoneDeJeu ;
     private Button btnVoirModele ;
 
@@ -85,8 +83,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public void setupComposant(){
 
         this.PiecesLibres = findViewById(R.id.recyclerView);
-        this.btnRotationPlus = findViewById(R.id.RotationPlus);
-        this.btnRotationMoins = findViewById(R.id.RotationMoins);
         this.btnVoirModele = findViewById(R.id.VoirModele);
         this.zoneDeJeu = findViewById(R.id.zoneDeJeu);
 
@@ -95,6 +91,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             @Override
             public boolean onScale(android.view.ScaleGestureDetector detector) {
 
+                // Zoom avec les doigts
                 float zoomPrecedent = mScaleFactor;
                 mScaleFactor *= detector.getScaleFactor();
                 mScaleFactor = Math.max(0.05f, Math.min(mScaleFactor, 3.0f));
@@ -139,6 +136,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 Spliter monSpliter = new Spliter(imageDeBase, this.largeurPiece, this.hauteurPiece);
                 this.puzzleModel = new PuzzleModel(this.nom, imageDeBase);
                 this.puzzleModel.setPiecesLibres(monSpliter.genererPieces());
+                // Mélange pieces
                 Collections.shuffle(this.puzzleModel.getPiecesLibres());
 
                 // Définir comment afficher la liste ( Gauche -> Droite )
@@ -169,8 +167,12 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
         this.zoneDeJeu.setPivotX(0f);
         this.zoneDeJeu.setPivotY(0f);
-
         this.zoneDeJeu.setLayoutParams(paramsZone);
+
+        // Applique 80% de la taille réelle au démarrage.
+        this.mScaleFactor = 0.8f;
+        this.zoneDeJeu.setScaleX(this.mScaleFactor);
+        this.zoneDeJeu.setScaleY(this.mScaleFactor);
 
         // Ecouteur Ecran global
         View ecranPrincipal = findViewById(R.id.main);
