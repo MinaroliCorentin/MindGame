@@ -1,11 +1,9 @@
 package com.example.mindgame;
 
-import android.app.LauncherActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -35,7 +33,7 @@ public class Introduction extends AppCompatActivity {
 
     }
 
-    @Override
+    //@Override
     public void onClick(View v) {
 
         if (v.getId() == R.id.ChargerPartie) {
@@ -51,7 +49,7 @@ public class Introduction extends AppCompatActivity {
     }
 
     public void LancerPartie(){
-        Intent intent = new Intent(this, ConfigActivty.class) ;
+        Intent intent = new Intent(this, ConfigActivity.class) ;
         startActivity(intent);
     }
 

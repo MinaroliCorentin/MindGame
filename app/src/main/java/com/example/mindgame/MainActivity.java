@@ -1,6 +1,8 @@
 package com.example.mindgame;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
@@ -292,6 +294,43 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     public boolean onSingleTapUp(@NonNull MotionEvent e) {
         return true;
+    }
+
+    public boolean EtatPartie(){
+
+        if ( this.puzzleModel.getPiecesLibres().isEmpty()){
+            for ( PiecesModel pieces : puzzleModel.getPiecesPosees()){
+                if ( !pieces.estBienPlacee()){
+                    return false ;
+                }
+            }
+        }
+        return true ;
+
+    }
+
+    public void afficherPopupFinJeu() {
+        // Création du constructeur de la boîte de dialogue
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+
+        builder.setTitle("Puzzle Terminé");
+        builder.setMessage("Le Puzzle a été remplit.");
+
+        // Empêche l'utilisateur de fermer la popup en cliquant à l'extérieur
+        builder.setCancelable(false);
+
+        // Ajout du bouton principal et de sa logique
+        builder.setPositiveButton("Retour à l'écran de configuration", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                Intent intent = new Intent(MainActivity.this, ConfigActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        // Affichage de la popup
+        AlertDialog dialog = builder.create();
+        dialog.show();
     }
 
 }

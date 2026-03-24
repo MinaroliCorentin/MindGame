@@ -10,6 +10,8 @@ public class PuzzleModel {
     private Bitmap image ;
     private HashMap<Integer, Integer> dimensions ;
 
+    private ArrayList<WrapperPieces> wrapp ;
+
     ArrayList<PiecesModel> piecesLibres ;
     ArrayList<PiecesModel> piecesPosees ;
 
@@ -19,50 +21,69 @@ public class PuzzleModel {
         this.image = image;
         this.dimensions = new HashMap<>();
         this.piecesLibres = new ArrayList<>();
+        this.wrapp = new ArrayList<>();
         this.piecesPosees = new ArrayList<>();
         this.dimensionsPieces();
 
     }
 
-    public void dimensionsPieces(){
+    public void dimensionsPieces() {
+
+
+        // Minimum 50px
+        // 4 pièces par dimension
+        // Diviseur parfait
+        // Ratio 1.33
 
         if (this.image == null) return;
 
-        int Height = this.image.getHeight();
-        int Width = this.image.getWidth();
+        this.wrapp.clear();
 
-        ArrayList<Integer> listHeight = new ArrayList<>() ;
-        ArrayList<Integer> listWidth = new ArrayList<>() ;
+        int height = this.image.getHeight();
+        int width = this.image.getWidth();
 
-        for ( int i = 50 ; i < Height / 4 ; i ++ ){
-            // Diviseur de Hauteur et permet d'avoir >= 4 pieces
-            if ( Height % i == 0){
-                listHeight.add(i) ;
+        ArrayList<Integer> listHeight = new ArrayList<>();
+        ArrayList<Integer> listWidth = new ArrayList<>();
+
+        for (int w = 50; w <= width / 4; w++) {
+            if (width % w == 0) {
+                listWidth.add(w);
             }
         }
 
-        for ( int i = 50 ; i < Width / 4 ; i ++ ){
-            // Diviseur de Largeur et permet d'avoir >= 4 pieces
-            if ( Width % i == 0){
-                listWidth.add(i) ;
+        for (int h = 50; h <= height / 4; h++) {
+            if (height % h == 0) {
+                listHeight.add(h);
             }
         }
 
-        for (Integer width : listWidth) {
-            for (Integer height : listHeight) {
-                double ratio = (double) width / height;
-                if (ratio > 0.66 && ratio < 1.33) {
-                    this.dimensions.put(width,height);
+        for (Integer w : listWidth) {
+            for (Integer h : listHeight) {
+                double ratio = (double) w / h;
+                if (ratio < (double) 4 /3 && ratio > (double) 2 /3 ) {
+
+                    // Permet de ne pas avoir d'erreur de virgule car division entière
+                    int nbColonnes = width / w;
+                    int nbLignes = height / h;
+                    int totalPieces = nbColonnes * nbLignes;
+
+                        // Ajout au Wrapper
+                        data.WrapperPieces config = new data.WrapperPieces(h, w);
+                        config.setNbPieces(totalPieces);
+                        config.setNbPiecesLargueur(nbColonnes);
+                        config.setNbPiecesLongeur(nbLignes);
+                        this.wrapp.add(config);
                 }
             }
         }
 
-        // Nombre de pieces en largueur divise la largueur de l'image
-        // Nombre de pieces en hauteur divise la hatuteur de l'image
-        // Ratio de < 1.33.
-        // Au moins 50pixel de cotés.
-        // 4 Pieces par dimensions
-
+        // Sort Taille
+        java.util.Collections.sort(this.wrapp, new java.util.Comparator<data.WrapperPieces>() {
+            @Override
+            public int compare(data.WrapperPieces w1, data.WrapperPieces w2) {
+                return Integer.compare(w1.getNbPieces(), w2.getNbPieces());
+            }
+        });
     }
 
     public HashMap<Integer, Integer> getDimensions() {
@@ -93,7 +114,8 @@ public class PuzzleModel {
         this.piecesLibres = piecesLibres;
     }
 
-    public void verifierPieces(PiecesModel piecesModel){
-
+    public ArrayList<WrapperPieces> getWrapp() {
+        return this.wrapp;
     }
+
 }

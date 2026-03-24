@@ -177,7 +177,12 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                 return true;
 
             case DragEvent.ACTION_DRAG_ENDED:
-                return true;
+
+                // Jeu fini
+                if (mainActivity.EtatPartie()) mainActivity.afficherPopupFinJeu();
+                break ;
+
+
 
             default:
                 break;

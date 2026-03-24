@@ -2,15 +2,12 @@ package com.example.mindgame;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.view.Menu;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Spinner;
@@ -21,13 +18,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 
-import java.io.File;
 import java.util.ArrayList;
-import java.util.HashMap;
 
 import data.PuzzleModel;
 
-public class ConfigActivty extends AppCompatActivity implements View.OnClickListener{
+public class ConfigActivity extends AppCompatActivity implements View.OnClickListener{
 
     private ImageView previewImage ;
     private Spinner comboNbPieces ;
@@ -101,6 +96,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                             this.imageActuelle = ImageDecoder.decodeBitmap(source);
                             this.imageActuelle = this.imageActuelle.copy(Bitmap.Config.ARGB_8888, true);
                             this.previewImage.setImageBitmap(this.imageActuelle);
+                            preparerMenuDeroulant();
                             calculerGrille();
 
                         } catch (Exception e) {
@@ -110,6 +106,16 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                     }
                 }
         );
+        this.comboNbPieces.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
+                calculerGrille();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
     }
 
 
@@ -151,6 +157,7 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                             ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), uri);
                             imageActuelle = ImageDecoder.decodeBitmap(source);
                             previewImage.setImageBitmap(imageActuelle);
+                            preparerMenuDeroulant();
                             calculerGrille();
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -161,6 +168,16 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
                     }
                 }
         );
+        this.comboNbPieces.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
+                calculerGrille();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
     }
 
     @Override
@@ -181,68 +198,63 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
     }
 
     public void calculerGrille() {
-        Toast.makeText(this, "Taille image : " + imageActuelle.getWidth() + "x" + imageActuelle.getHeight(), Toast.LENGTH_LONG).show();
-        if (imageActuelle != null) {
+        if (this.imageActuelle != null && this.comboNbPieces.getSelectedItem() != null) {
 
-            this.puzzleModel.setImage(imageActuelle);
-            this.puzzleModel.dimensionsPieces();
-            HashMap<Integer, Integer> dimensionsPossibles = this.puzzleModel.getDimensions();
-            if (!dimensionsPossibles.isEmpty()) {
-                ArrayList<String> affichageDimensions = new ArrayList<>();
-                for (HashMap.Entry<Integer, Integer> entry : dimensionsPossibles.entrySet()) {
-                    affichageDimensions.add(entry.getKey() + " x " + entry.getValue() + " Pieces ");
-                }
-                this.comboNbPieces.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, affichageDimensions));
-                this.comboNbPieces.setSelection(0);
-                // Appel de previsualisation de la grille
-                previsualisationGrille();
-            } else {
-                Toast.makeText(this, "Aucune grille possible", Toast.LENGTH_SHORT).show();
-            }
-            previsualisationGrille();
-        } else {
-            Toast.makeText(this, "Veuillez d'abord choisir une image", Toast.LENGTH_SHORT).show();
+            // recupération position du choix dans le menu
+            int indexChoisi = this.comboNbPieces.getSelectedItemPosition();
+
+            // Wrapper correspondant à ce choix
+            data.WrapperPieces configChoisie = this.puzzleModel.getWrapp().get(indexChoisi);
+            int largeurPiece = configChoisie.getLargeur();
+            int hauteurPiece = configChoisie.getLongueur();
+
+            // Dessin grille
+            Spliter spliter = new Spliter(this.imageActuelle, largeurPiece, hauteurPiece);
+            this.previewImage.setImageBitmap(spliter.getPrevisualisationGrille());
         }
     }
 
+    private void preparerMenuDeroulant() {
+        if (this.imageActuelle == null) return;
+
+        this.puzzleModel.setImage(this.imageActuelle);
+        this.puzzleModel.dimensionsPieces();
+
+        ArrayList<data.WrapperPieces> configurations = this.puzzleModel.getWrapp();
+        ArrayList<String> spinnerLabels = new ArrayList<String>();
+
+        // Ajout dans le spinner des choix du Wrapper
+        for (data.WrapperPieces config : configurations) {
+            String texte = config.getNbPieces() + " pièces ( " + config.getNbPiecesLargueur() + " x " + config.getNbPiecesLongeur() + " )";
+            spinnerLabels.add(texte);
+        }
+
+        // menu déroulant
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                spinnerLabels
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        this.comboNbPieces.setAdapter(adapter);
+    }
+
     public void previsualisationGrille() {
-        if (this.comboNbPieces.getSelectedItem() == null || this.imageActuelle == null) {
-            return;
-        }
-
-        String choix = this.comboNbPieces.getSelectedItem().toString();
-        String[] mots = choix.split(" ");
-        int largeurPieces, hauteurPieces;
-
-        try {
-            largeurPieces = Integer.parseInt(mots[0]);
-            hauteurPieces = Integer.parseInt(mots[2]);
-        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
-            return;
-        }
-
-        Spliter monSpliter = new Spliter(this.imageActuelle, largeurPieces, hauteurPieces);
-        this.previewImage.setImageBitmap(monSpliter.getPrevisualisationGrille());
+        calculerGrille();
     }
 
 
     public void lancerJeu(){
 
-
         if ( this.comboNbPieces.getSelectedItem() != null ) {
 
-            String choix = this.comboNbPieces.getSelectedItem().toString();
-            String[] mots = choix.split(" ");
+            // On récupère la position du choix dans le Spinner
+            int indexChoisi = this.comboNbPieces.getSelectedItemPosition();
 
-            int largeur = -1 ;
-            int hauteur = -1 ;
-
-            try {
-                largeur = Integer.parseInt(mots[0]);
-                hauteur = Integer.parseInt(mots[2]);
-            } catch (NumberFormatException e) {
-                throw new RuntimeException(e);
-            }
+            //  Dimension du Wrapper correspondant depuis la liste
+            data.WrapperPieces configChoisie = this.puzzleModel.getWrapp().get(indexChoisi);
+            int largeur = configChoisie.getLargeur();
+            int hauteur = configChoisie.getLongueur();
 
             Intent intentMindGameActivity = new Intent(this, MainActivity.class);
 
@@ -258,7 +270,6 @@ public class ConfigActivty extends AppCompatActivity implements View.OnClickList
             startActivity(intentMindGameActivity);
 
         }
-
     }
 
     public void SupprimerPhoto(){
