@@ -13,13 +13,22 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
-public class Introduction extends AppCompatActivity {
+import org.json.JSONObject;
 
+import java.util.Objects;
+
+import data.JsonManager;
+
+public class Introduction extends AppCompatActivity implements View.OnClickListener {
 
     private Button ChargerPartie ;
     private Button LancerNouvellePartie ;
-    private TextInputEditText text ;
+    private TextInputEditText textInputEditText;
+    private TextInputLayout textInputLayout ;
+    private TextInputEditText nomJson;
+    private TextInputLayout textInputLayoutJSON ;
     private String textObtenu ;
 
     @Override
@@ -35,12 +44,15 @@ public class Introduction extends AppCompatActivity {
 
         this.ChargerPartie = findViewById(R.id.ChargerPartie);
         this.LancerNouvellePartie = findViewById(R.id.LancerNouvellePartie);
-        this.text = findViewById(R.id.champNom);
+        this.textInputEditText = findViewById(R.id.textInputEditTextNom);
+        this.textInputLayout = findViewById(R.id.textInputLayoutNom);
         this.textObtenu = "" ;
+        this.textInputLayoutJSON = findViewById(R.id.textInputLayoutJSON);
+        this.textInputLayoutJSON = findViewById(R.id.nomJson);
 
     }
 
-    //@Override
+    @Override
     public void onClick(View v) {
 
         if (v.getId() == R.id.ChargerPartie) {
@@ -52,32 +64,42 @@ public class Introduction extends AppCompatActivity {
     }
 
     public void chargerPartie(){
+        JsonManager jsonManager = new JsonManager(this, null);
+        JSONObject sauvegarde = jsonManager.chargerPartie(Objects.requireNonNull(this.nomJson.getText()).toString().trim());
+
+        if (sauvegarde != null) {
+            try {
+
+                String nom = sauvegarde.getString("nom_partie");
+                String uriString = sauvegarde.getString("uri_image");
+                int largeur = sauvegarde.getInt("largeur_piece");
+                int hauteur = sauvegarde.getInt("hauteur_piece");
+
+                Intent intent = new Intent(this, MainActivity.class);
+                intent.putExtra("NOM_PUZZLE", nom);
+                intent.putExtra("URI", uriString);
+                intent.putExtra("LARGEUR", largeur);
+                intent.putExtra("HAUTEUR", hauteur);
+                startActivity(intent);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
 
     }
 
     public void LancerPartie(){
 
+        this.textObtenu = Objects.requireNonNull(this.textInputEditText.getText()).toString().trim();
         if (this.textObtenu.isEmpty()){
             Toast.makeText(this, "Il faut renseigner un nom", Toast.LENGTH_SHORT).show();
         } else {
             Intent intent = new Intent(this, ConfigActivity.class) ;
+            intent.putExtra("NOM_JOUEUR", this.textObtenu);
             startActivity(intent);
         }
     }
 
-    public Button getChargerPartie() {
-        return ChargerPartie;
-    }
-
-    public void setChargerPartie(Button chargerPartie) {
-        ChargerPartie = chargerPartie;
-    }
-
-    public Button getLancerNouvellePartie() {
-        return LancerNouvellePartie;
-    }
-
-    public void setLancerNouvellePartie(Button lancerNouvellePartie) {
-        LancerNouvellePartie = lancerNouvellePartie;
-    }
 }

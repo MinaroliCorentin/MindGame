@@ -9,6 +9,7 @@ import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.GestureDetector;
+import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
@@ -331,6 +332,29 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         // Affichage de la popup
         AlertDialog dialog = builder.create();
         dialog.show();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu){
+        getMenuInflater().inflate(R.menu.menu_item, menu);
+        return true ;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.downloading) {
+            Toast.makeText(this, "Action Downloading cliquée", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+
+        if (id == R.id.upload) {
+            Toast.makeText(this, "Action Upload cliquée", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
     }
 
 }

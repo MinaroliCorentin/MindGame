@@ -281,27 +281,5 @@ public class ConfigActivity extends AppCompatActivity implements View.OnClickLis
 
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu){
-        getMenuInflater().inflate(R.menu.menu_item, menu);
-        return true ;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(android.view.MenuItem item) {
-        int id = item.getItemId();
-
-        if (id == R.id.downloading) {
-            Toast.makeText(this, "Action Downloading cliquée", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-
-        if (id == R.id.upload) {
-            Toast.makeText(this, "Action Upload cliquée", Toast.LENGTH_SHORT).show();
-            return true;
-        }
-
-        return super.onOptionsItemSelected(item);
-    }
 
 }
