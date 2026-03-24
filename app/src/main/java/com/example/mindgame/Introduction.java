@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,11 +12,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.textfield.TextInputEditText;
+
 public class Introduction extends AppCompatActivity {
 
 
     private Button ChargerPartie ;
     private Button LancerNouvellePartie ;
+    private TextInputEditText text ;
+    private String textObtenu ;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +35,8 @@ public class Introduction extends AppCompatActivity {
 
         this.ChargerPartie = findViewById(R.id.ChargerPartie);
         this.LancerNouvellePartie = findViewById(R.id.LancerNouvellePartie);
+        this.text = findViewById(R.id.champNom);
+        this.textObtenu = "" ;
 
     }
 
@@ -49,8 +56,13 @@ public class Introduction extends AppCompatActivity {
     }
 
     public void LancerPartie(){
-        Intent intent = new Intent(this, ConfigActivity.class) ;
-        startActivity(intent);
+
+        if (this.textObtenu.isEmpty()){
+            Toast.makeText(this, "Il faut renseigner un nom", Toast.LENGTH_SHORT).show();
+        } else {
+            Intent intent = new Intent(this, ConfigActivity.class) ;
+            startActivity(intent);
+        }
     }
 
     public Button getChargerPartie() {
