@@ -72,21 +72,27 @@ public class Introduction extends AppCompatActivity implements View.OnClickListe
 
         if (sauvegarde != null) {
             try {
-
                 String nom = sauvegarde.getString("nom_partie");
-                String uriString = sauvegarde.getString("uri_image");
+
+                // optString -> Si uri_image n'existe pas, uriString vaudra null.
+                String uriString = sauvegarde.optString("uri_image", null);
+
                 int largeur = sauvegarde.getInt("largeur_piece");
                 int hauteur = sauvegarde.getInt("hauteur_piece");
 
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.putExtra("NOM_PUZZLE", nom);
-                intent.putExtra("URI", uriString);
+                // On transforme le String en Uri grâce à Uri.parse() !
+                if (uriString != null && !uriString.isEmpty()) {
+                    intent.putExtra("URI", android.net.Uri.parse(uriString));
+                }
                 intent.putExtra("LARGEUR", largeur);
                 intent.putExtra("HAUTEUR", hauteur);
                 startActivity(intent);
 
             } catch (Exception e) {
                 e.printStackTrace();
+                Toast.makeText(this, "Erreur lors de la lecture des données", Toast.LENGTH_SHORT).show();
             }
         }
 

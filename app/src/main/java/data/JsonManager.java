@@ -75,6 +75,9 @@ public class JsonManager {
     public JSONObject chargerPartie(String nomFichier) {
         try {
             // Lecture avec context.openFileInput
+            if (!nomFichier.endsWith(".json")) {
+                nomFichier = nomFichier + ".json";
+            }
             FileInputStream fis = context.openFileInput(nomFichier);
             InputStreamReader isr = new InputStreamReader(fis);
             BufferedReader bufferedReader = new BufferedReader(isr);
