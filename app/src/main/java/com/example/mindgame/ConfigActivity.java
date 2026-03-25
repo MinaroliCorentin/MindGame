@@ -20,6 +20,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 
+import data.GenerateurID;
+import data.GenerateurPartieID;
 import data.PuzzleModel;
 
 public class ConfigActivity extends AppCompatActivity implements View.OnClickListener{
@@ -44,7 +46,13 @@ public class ConfigActivity extends AppCompatActivity implements View.OnClickLis
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
-        this.nom = "tmp" ;
+
+        Intent intent = getIntent();
+        if (intent != null && intent.hasExtra("NOM_JOUEUR")) {
+            this.nom = intent.getStringExtra("NOM_JOUEUR");
+        } else {
+            this.nom = GenerateurPartieID.getInstance().getNextID();
+        }
         this.puzzleModel = new PuzzleModel(this.nom, null);
         this.uri = null ;
 
