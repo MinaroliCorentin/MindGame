@@ -57,6 +57,14 @@ public class PiecesModel {
 
     }
 
+    public void setRotation(float angle) throws Exception {
+        if ( angle == 0) this.rotation = Rotation.DEG_0 ;
+        else if (angle == 90 ) this.rotation = Rotation.DEG_90 ;
+        else if ( angle == 180 ) this.rotation = Rotation.DEG_180 ;
+        else if ( angle == 270 ) this.rotation = Rotation.DEG_270 ;
+        else throw new Exception("Angle non pris en compte");
+    }
+
     public Rotation getRotation() {
         return this.rotation;
     }

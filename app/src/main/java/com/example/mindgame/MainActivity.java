@@ -132,10 +132,16 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public void recupererInfos() {
         Intent intent = getIntent();
         if (intent != null) {
-            this.nom = intent.getStringExtra("NOM_PUZZLE");
-            this.uriCourant = intent.getParcelableExtra("URI");
-            this.largeurPiece = intent.getIntExtra("LARGEUR", 0);
-            this.hauteurPiece = intent.getIntExtra("HAUTEUR", 0);
+
+            if ( intent.hasExtra("SAUVEGARDE_JSON")){
+                String jsonSauvegarde = intent.getStringExtra("SAUVEGARDE_JSON");
+                restaurerPiecesSurPlateau(jsonSauvegarde);
+            } else {
+                this.nom = intent.getStringExtra("NOM_PUZZLE");
+                this.uriCourant = intent.getParcelableExtra("URI");
+                this.largeurPiece = intent.getIntExtra("LARGEUR", 0);
+                this.hauteurPiece = intent.getIntExtra("HAUTEUR", 0);
+            }
 
             try {
                 ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), uriCourant);
@@ -398,6 +404,64 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
             // On lance la sauvegarde (le Toast de confirmation est déjà géré dans JsonManager)
             jsonManager.sauvegarderPartie(this.nom, uriString, this.largeurPiece, this.hauteurPiece);
+        }
+    }
+
+    private void restaurerPiecesSurPlateau(String jsonString) {
+        try {
+            org.json.JSONObject sauvegarde = new org.json.JSONObject(jsonString);
+            org.json.JSONArray arrayPiecesPosees = sauvegarde.getJSONArray("pieces_posees");
+
+            // Liste temporaire pour mémoriser les pièces à enlever du RecyclerView
+            java.util.ArrayList<data.PiecesModel> piecesAEnlever = new java.util.ArrayList<>();
+
+            for (int i = 0; i < arrayPiecesPosees.length(); i++) {
+                org.json.JSONObject objPiece = arrayPiecesPosees.getJSONObject(i);
+
+                int idSauvegarde = objPiece.getInt("id");
+                float x = (float) objPiece.getDouble("x");
+                float y = (float) objPiece.getDouble("y");
+                float angle = (float) objPiece.getDouble("rotation");
+
+                // On cherche cette pièce dans notre modèle
+                for (data.PiecesModel piece : this.puzzleModel.getPiecesLibres()) {
+                    if (piece.getId() == idSauvegarde) {
+
+                        // MAJ  des coordonnées
+                        piece.setColActuelle(x);
+                        piece.setLigActuelle(y);
+                        piece.setRotation(angle);
+
+                        this.puzzleModel.getPiecesPosees().add(piece);
+                        piecesAEnlever.add(piece);
+
+                        // Création visuelle sur le plateau
+                        android.widget.ImageView pieceView = new android.widget.ImageView(this);
+                        pieceView.setImageBitmap(piece.getImage());
+                        pieceView.setX(x);
+                        pieceView.setY(y);
+                        pieceView.setRotation(angle);
+
+                        // On remet l'écouteur de clic pour pouvoir continuer à la faire tourner si besoin
+                        pieceView.setOnClickListener(this);
+
+                        // On l'ajoute au FrameLayout
+                        this.zoneDeJeu.addView(pieceView);
+                        break;
+                    }
+                }
+            }
+
+            // On retire les pieces posées de la liste des pieces libres
+            this.puzzleModel.getPiecesLibres().removeAll(piecesAEnlever);
+
+            // Refresh RecyclerV
+            if (this.PiecesLibres.getAdapter() != null) {
+                this.PiecesLibres.getAdapter().notifyDataSetChanged();
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

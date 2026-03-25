@@ -46,6 +46,7 @@ public class JsonManager {
                     objPiece.put("id", piece.getId());
                     objPiece.put("x", piece.getColActuelle());
                     objPiece.put("y", piece.getLigActuelle());
+                    objPiece.put("rotation", piece.getRotation().getAngle());
                     arrayPiecesPosees.put(objPiece);
                 }
             }
