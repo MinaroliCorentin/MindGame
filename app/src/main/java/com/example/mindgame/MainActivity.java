@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.GestureDetector;
 import android.view.Menu;
 import android.view.MotionEvent;
@@ -302,13 +303,29 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     public boolean EtatPartie(){
 
-        if ( this.puzzleModel.getPiecesLibres().isEmpty()){
-            for ( PiecesModel pieces : puzzleModel.getPiecesPosees()){
-                if ( !pieces.estBienPlacee()){
-                    return false ;
-                }
+
+        Log.d("MSG FALSE", "LA FIN DE PARTIE EST DETECTE") ;
+        Log.d("TableauL", "Pieces libres" + puzzleModel.getPiecesLibres().size());
+        Log.d("TableauP", "Pieces Posees" + puzzleModel.getPiecesPosees().size());
+
+
+        if (!this.puzzleModel.getPiecesLibres().isEmpty()) {
+            return false;
+        }
+
+        for (PiecesModel piece : this.puzzleModel.getPiecesPosees()) {
+            Log.d("Pieces : " + piece.getId(), "Piece lig actuel : " + piece.getLigActuelle() + "Piece lig cor : " + piece.getLigCorrecte() + "Piece col actuel : " + piece.getColActuelle() + " Piece col corr : " + piece.getColCorrecte());
+        }
+
+        for (PiecesModel piece : this.puzzleModel.getPiecesPosees()) {
+            if (!piece.estBienPlacee()) {
+                return false;
             }
         }
+
+
+        Log.d("MSG TRUE", "LA FIN DE PARTIE EST DETECTE") ;
+
         return true ;
 
     }
@@ -347,23 +364,19 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
         int id = item.getItemId();
 
-        // --- BOUTON DE CHARGEMENT ---
-        if (id == R.id.downloading) {
-            // 1. On sauvegarde la partie en cours AVANT de faire quoi que ce soit
-            faireSauvegarde();
+        if (id == R.id.sauvegarde) {
 
-            // 2. On affiche un petit message explicatif
+            faireSauvegarde();
             Toast.makeText(this, "Partie sauvegardée. Retour au menu pour charger.", Toast.LENGTH_LONG).show();
 
-            // 3. On renvoie vers l'écran Introduction pour choisir le fichier à charger
+            // renvoie vers l'écran Introduction pour choisir le fichier à charger
             Intent intent = new Intent(MainActivity.this, Introduction.class);
             startActivity(intent);
-            finish(); // On ferme la MainActivity actuelle pour nettoyer la mémoire
+            finish(); // Nettoyage memoire
             return true;
         }
 
-        // --- BOUTON DE SAUVEGARDE ---
-        if (id == R.id.upload) {
+        if (id == R.id.chargement) {
             // On fait juste la sauvegarde et on reste sur la page pour continuer à jouer
             faireSauvegarde();
             return true;
