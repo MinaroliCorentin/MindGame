@@ -323,7 +323,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             }
         }
 
-
         Log.d("MSG TRUE", "LA FIN DE PARTIE EST DETECTE") ;
 
         return true ;
@@ -364,8 +363,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
         int id = item.getItemId();
 
-        if (id == R.id.sauvegarde) {
+        if (id == R.id.chargement) {
 
+            Log.d("Chargement","");
             faireSauvegarde();
             Toast.makeText(this, "Partie sauvegardée. Retour au menu pour charger.", Toast.LENGTH_LONG).show();
 
@@ -376,8 +376,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return true;
         }
 
-        if (id == R.id.chargement) {
-            // On fait juste la sauvegarde et on reste sur la page pour continuer à jouer
+
+        if (id == R.id.sauvegarde) {
+
+            Log.d("Sauvegarde","");
             faireSauvegarde();
             return true;
         }

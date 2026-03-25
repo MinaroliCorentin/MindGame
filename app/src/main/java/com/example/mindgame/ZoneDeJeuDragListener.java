@@ -64,6 +64,7 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
 
                     ImageView pieceView = new ImageView(mainActivity);
                     pieceView.setImageBitmap(pieceTrouvee.getImage());
+                    pieceView.setRotation(pieceTrouvee.getRotation().getAngle());
 
                     FrameLayout.LayoutParams paramsView = new FrameLayout.LayoutParams(largeurPiece, hauteurPiece);
                     pieceView.setLayoutParams(paramsView);
@@ -160,13 +161,14 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                                         Toast.makeText(mainActivity, "la pièce est mal placée !", Toast.LENGTH_LONG).show();
                                     }
 
-                                    // Verication de l'état de la partie
+                                    // Vérification de l'état de la partie
                                     if (mainActivity.EtatPartie()) {
                                         mainActivity.afficherPopupFinJeu();
                                     }
 
                                     view.performClick();
                                     break;
+
 
                                 default:
                                     return false;

@@ -37,6 +37,8 @@ public class PiecesAdapter extends RecyclerView.Adapter<PiecesAdapter.PieceViewH
         PiecesModel pieceActuelle = listePieces.get(position);
         holder.imagePiece.setImageBitmap(pieceActuelle.getImage());
 
+        holder.imagePiece.setRotation(pieceActuelle.getRotation().getAngle());
+
         holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
