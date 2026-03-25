@@ -156,10 +156,14 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                                     if (pieceFinale.estBienPlacee()) {
                                         view.setOnTouchListener(null);
                                         Toast.makeText(mainActivity, "Bravo, la pièce est bien placée !", Toast.LENGTH_LONG).show();
+                                    } else {
+                                        Toast.makeText(mainActivity, "la pièce est mal placée !", Toast.LENGTH_LONG).show();
                                     }
 
                                     view.performClick();
                                     break;
+                                case android.view.MotionEvent.ACTION_UP:
+
 
                                 default:
                                     return false;
