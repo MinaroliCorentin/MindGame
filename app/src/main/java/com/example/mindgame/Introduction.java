@@ -47,8 +47,11 @@ public class Introduction extends AppCompatActivity implements View.OnClickListe
         this.textInputEditText = findViewById(R.id.textInputEditTextNom);
         this.textInputLayout = findViewById(R.id.textInputLayoutNom);
         this.textObtenu = "" ;
+        this.nomJson = findViewById(R.id.nomJson);
         this.textInputLayoutJSON = findViewById(R.id.textInputLayoutJSON);
-        this.textInputLayoutJSON = findViewById(R.id.nomJson);
+
+        this.ChargerPartie.setOnClickListener(this);
+        this.LancerNouvellePartie.setOnClickListener(this);
 
     }
 

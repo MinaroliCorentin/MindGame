@@ -20,6 +20,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.GestureDetectorCompat;
@@ -88,6 +89,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         this.PiecesLibres = findViewById(R.id.recyclerView);
         this.btnVoirModele = findViewById(R.id.VoirModele);
         this.zoneDeJeu = findViewById(R.id.zoneDeJeu);
+        Toolbar toolbar = findViewById(R.id.ma_toolbar);
+        setSupportActionBar(toolbar);
 
 
         mScaleDetector = new android.view.ScaleGestureDetector(this, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -344,17 +347,43 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
         int id = item.getItemId();
 
+        // --- BOUTON DE CHARGEMENT ---
         if (id == R.id.downloading) {
-            Toast.makeText(this, "Action Downloading cliquée", Toast.LENGTH_SHORT).show();
+            // 1. On sauvegarde la partie en cours AVANT de faire quoi que ce soit
+            faireSauvegarde();
+
+            // 2. On affiche un petit message explicatif
+            Toast.makeText(this, "Partie sauvegardée. Retour au menu pour charger.", Toast.LENGTH_LONG).show();
+
+            // 3. On renvoie vers l'écran Introduction pour choisir le fichier à charger
+            Intent intent = new Intent(MainActivity.this, Introduction.class);
+            startActivity(intent);
+            finish(); // On ferme la MainActivity actuelle pour nettoyer la mémoire
             return true;
         }
 
+        // --- BOUTON DE SAUVEGARDE ---
         if (id == R.id.upload) {
-            Toast.makeText(this, "Action Upload cliquée", Toast.LENGTH_SHORT).show();
+            // On fait juste la sauvegarde et on reste sur la page pour continuer à jouer
+            faireSauvegarde();
             return true;
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    // Méthode pour centraliser la logique de sauvegarde
+    private void faireSauvegarde() {
+        if (this.puzzleModel != null) {
+            // On instancie le JsonManager avec le contexte (this) et le modèle
+            data.JsonManager jsonManager = new data.JsonManager(this, this.puzzleModel);
+
+            // On récupère l'URI sous forme de texte (s'il existe)
+            String uriString = (this.uriCourant != null) ? this.uriCourant.toString() : null;
+
+            // On lance la sauvegarde (le Toast de confirmation est déjà géré dans JsonManager)
+            jsonManager.sauvegarderPartie(this.nom, uriString, this.largeurPiece, this.hauteurPiece);
+        }
     }
 
 }
