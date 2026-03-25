@@ -53,7 +53,7 @@ public class PiecesModel {
 
     public boolean estBienPlacee(){
 
-        return ( this.colActuelle == this.colCorrecte && this.ligActuelle == this.ligCorrecte) ;
+        return ( this.colActuelle == this.colCorrecte && this.ligActuelle == this.ligCorrecte && this.getRotation().getAngle() == 0 );
 
     }
 

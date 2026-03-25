@@ -160,10 +160,13 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                                         Toast.makeText(mainActivity, "la pièce est mal placée !", Toast.LENGTH_LONG).show();
                                     }
 
+                                    // Verication de l'état de la partie
+                                    if (mainActivity.EtatPartie()) {
+                                        mainActivity.afficherPopupFinJeu();
+                                    }
+
                                     view.performClick();
                                     break;
-                                case android.view.MotionEvent.ACTION_UP:
-
 
                                 default:
                                     return false;
@@ -179,14 +182,6 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                     mainActivity.onPiecesDrop(pieceTrouvee);
                 }
                 return true;
-
-            case DragEvent.ACTION_DRAG_ENDED:
-
-                // Jeu fini
-                if (mainActivity.EtatPartie()) mainActivity.afficherPopupFinJeu();
-                break ;
-
-
 
             default:
                 break;
