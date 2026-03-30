@@ -173,17 +173,19 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     public void setupFrameLayout(int largeurParfaite, int hauteurParfaite){
-        ConstraintLayout.LayoutParams paramsZone = (ConstraintLayout.LayoutParams) this.zoneDeJeu.getLayoutParams();
 
+        // Dimension plateau
+        ConstraintLayout.LayoutParams paramsZone = (ConstraintLayout.LayoutParams) this.zoneDeJeu.getLayoutParams();
         paramsZone.width = largeurParfaite;
         paramsZone.height = hauteurParfaite;
 
+        // Point d'ancrage du zoom
         this.zoneDeJeu.setPivotX(0f);
         this.zoneDeJeu.setPivotY(0f);
         this.zoneDeJeu.setLayoutParams(paramsZone);
 
         // Applique 80% de la taille réelle au démarrage.
-        this.mScaleFactor = 0.8f;
+        //this.mScaleFactor = 0.8f;
         this.zoneDeJeu.setScaleX(this.mScaleFactor);
         this.zoneDeJeu.setScaleY(this.mScaleFactor);
 
@@ -244,6 +246,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     public boolean onScroll(@Nullable MotionEvent e1, @NonNull MotionEvent e2, float distanceX, float distanceY) {
 
+        // Navigation sur le plateau de jeu
         float currentX = zoneDeJeu.getTranslationX();
         float currentY = zoneDeJeu.getTranslationY();
 
@@ -308,7 +311,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     public boolean EtatPartie(){
-
 
         Log.d("MSG FALSE", "LA FIN DE PARTIE EST DETECTE") ;
         Log.d("TableauL", "Pieces libres" + puzzleModel.getPiecesLibres().size());
