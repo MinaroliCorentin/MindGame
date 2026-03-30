@@ -124,21 +124,27 @@ public class ZoneDeJeuDragListener implements View.OnDragListener {
                                 case android.view.MotionEvent.ACTION_MOVE:
                                     float zoomActuel = mainActivity.getScaleFactor();
 
+                                    // Deplacement physique
                                     float dxScreen = event.getRawX() - lastTouchX;
                                     float dyScreen = event.getRawY() - lastTouchY;
 
+                                    // Deplacement en fonctin du zoom
                                     float dxBoard = dxScreen / zoomActuel;
                                     float dyBoard = dyScreen / zoomActuel;
 
+                                    // Nouvelle position
                                     float nouvellePositionX = view.getX() + dxBoard;
                                     float nouvellePositionY = view.getY() + dyBoard;
 
+                                    // Empeche la piece de sortie de l'écran
                                     nouvellePositionX = Math.max(0, Math.min(nouvellePositionX, tableDeJeu.getWidth() - view.getWidth()));
                                     nouvellePositionY = Math.max(0, Math.min(nouvellePositionY, tableDeJeu.getHeight() - view.getHeight()));
 
+                                    // Applique nouvelle postion
                                     view.setX(nouvellePositionX);
                                     view.setY(nouvellePositionY);
 
+                                    // Maj Toucher
                                     lastTouchX = event.getRawX();
                                     lastTouchY = event.getRawY();
                                     break;
